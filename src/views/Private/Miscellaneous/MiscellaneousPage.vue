@@ -29,7 +29,7 @@
           <AppButtonTonal
             class="dark:focus:ring-offset-neutral-800"
             color="indigo"
-            href="https://docs.google.com/document/d/1R4OQZbcFHjU2ORNHwoiRjtMUAj16mCX9"
+            href="https://cloud.coworking-metz.fr/apps/files/files/25562?dir=/Shared/Drive/_Accueil&editing=false&openfile=true"
             :icon="mdiOpenInNew"
             referrerpolicy="no-referrer"
             target="_blank">
@@ -55,6 +55,14 @@
             :icon="mdiOpenInNew"
             target="_blank">
             {{ $t('miscellaneous.digitalSignage.navigate') }}
+          </AppButtonTonal>
+          <AppButtonTonal
+            class="dark:focus:ring-offset-neutral-800"
+            color="indigo"
+            href="https://eink.coworking-metz.fr/"
+            :icon="mdiOpenInNew"
+            target="_blank">
+            {{ $t('miscellaneous.digitalSignage.navigateEink') }}
           </AppButtonTonal>
         </div>
       </AppPanel>

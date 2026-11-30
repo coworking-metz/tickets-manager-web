@@ -1,8 +1,9 @@
 {
   "description": "Un peu de ci, un peu de ça à savoir pour administrer le fonctionnement du Poulailler.",
   "digitalSignage": {
-    "description": "Gérer le contenu affiché sur les écrans du Poulailler.\n\nVous pouvez créer, modifier et planifier des messages, des annonces ou des événements pour tenir les membres informés. Le service est protégé par un mot de passe.",
-    "navigate": "Accéder aux écrans",
+    "description": "Gérer le contenu affiché sur les écrans TV et sur l'écran e-ink du Poulailler.\n\nVous pouvez créer, modifier et planifier des messages, des annonces ou des événements pour tenir les membres informés. Les services demandent à se connecter avec un compte admin coworking.",
+    "navigate": "Accéder aux écrans TV",
+    "navigateEink": "Accéder à l'écran e-ink",
     "title": "Écrans"
   },
   "events": {

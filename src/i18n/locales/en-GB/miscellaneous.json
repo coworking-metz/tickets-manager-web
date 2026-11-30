@@ -1,8 +1,9 @@
 {
   "description": "A bit of this, a bit of that to know in order to manage the coworking space.",
   "digitalSignage": {
-    "description": "Manage the content displayed on the coworking space screens.\n\nYou can create, modify, and schedule messages, announcements, or events to keep members informed. The service is password-protected.",
-    "navigate": "Go to the screens",
+    "description": "Manage the content displayed on the coworking space TV screens and e-ink screen.\n\nYou can create, modify, and schedule messages, announcements, or events to keep members informed. The services require signing in with a coworking admin account.",
+    "navigate": "Go to the TV screens",
+    "navigateEink": "Go to the e-ink screen",
     "title": "Screens"
   },
   "events": {
