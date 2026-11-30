@@ -7,9 +7,9 @@
     "title": "Screens"
   },
   "events": {
-    "description": "Organize the events displayed in the mobile app, managed through Google Calendar.",
+    "description": "Organize the events displayed in the mobile app, either with the Events app or directly in the Nextcloud calendar.\n\nThe Events app offers a visual editor, picture uploads and recurrence management. It requires signing in with a coworking admin account.",
     "features": {
-      "label": "How does it work?",
+      "label": "How does it work with Nextcloud?",
       "list": [
         "The calendar can only be modified from cloud.coworking-metz.fr.",
         "The Markdown format is supported in the event description.",
@@ -18,6 +18,7 @@
       ]
     },
     "navigate": "Navigate to the calendar",
+    "navigateApp": "Open the Events app",
     "title": "Events",
     "writeMarkdown": "Write in Markdown"
   },

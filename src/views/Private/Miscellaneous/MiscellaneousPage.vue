@@ -92,11 +92,19 @@
           <AppButtonTonal
             class="dark:focus:ring-offset-neutral-800"
             color="indigo"
+            href="https://calendrier.coworking-metz.fr/"
+            :icon="mdiOpenInNew"
+            target="_blank">
+            {{ $t('miscellaneous.events.navigateApp') }}
+          </AppButtonTonal>
+          <AppButtonOutline
+            class="dark:focus:ring-offset-neutral-800"
+            color="indigo"
             href="https://cloud.coworking-metz.fr/apps/calendar/"
             :icon="mdiOpenInNew"
             target="_blank">
             {{ $t('miscellaneous.events.navigate') }}
-          </AppButtonTonal>
+          </AppButtonOutline>
           <AppButtonText
             class="dark:focus:ring-offset-neutral-800"
             color="indigo"
@@ -136,6 +144,7 @@
 <script lang="ts" setup>
 import AppIcon from '@/components/AppIcon.vue';
 import LabelPrintDialog from '@/components/LabelPrintDialog.vue';
+import AppButtonOutline from '@/components/form/AppButtonOutline.vue';
 import AppButtonText from '@/components/form/AppButtonText.vue';
 import AppButtonTonal from '@/components/form/AppButtonTonal.vue';
 import AppPanel from '@/components/layout/AppPanel.vue';
