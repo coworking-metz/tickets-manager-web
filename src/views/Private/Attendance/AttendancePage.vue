@@ -11,7 +11,7 @@
         <div class="flex flex-row">
           <h1
             class="text-2xl leading-7 font-bold text-gray-900 sm:truncate sm:text-3xl sm:tracking-tight dark:text-gray-100">
-            {{ $t('attendance.title') }}
+            {{ $t('attendance.heading') }}
           </h1>
           <ErrorBadge
             v-if="fetchAttendanceErrorText"
@@ -121,6 +121,7 @@
                     state.selectedMonth && dayjs(day.date).isSame(state.selectedMonth, 'month'),
                   )
                 "
+                :onboardings-count="day.onboardings.length"
                 :selected="day.isSelected" />
             </RouterLink>
           </div>
@@ -132,7 +133,8 @@
       <AttendanceDetail
         :attendance="state.selectedAttendance"
         :date="date"
-        :loading="isFetchingAttendance" />
+        :loading="isFetchingAttendance"
+        :onboardings="onboardingsByDate.get(date) ?? []" />
     </aside>
   </article>
 </template>
@@ -145,8 +147,11 @@ import ErrorBadge from '@/components/ErrorBadge.vue';
 import LoadingProgressBar from '@/components/LoadingProgressBar.vue';
 import AppButtonPlain from '@/components/form/AppButtonPlain.vue';
 import AppButtonText from '@/components/form/AppButtonText.vue';
+import { getParisDay } from '@/helpers/dates';
 import { AttendancePeriod, getAttendancePerPeriod } from '@/services/api/attendance';
-import { statsQueryKeys, useAppQuery } from '@/services/query';
+import { MemberListItem, getAllMembers } from '@/services/api/members';
+import { membersQueryKeys, statsQueryKeys, useAppQuery } from '@/services/query';
+import { compareByOnboardingDate } from '@/views/Private/Members/memberOnboardings';
 import { mdiChevronLeft, mdiChevronRight } from '@mdi/js';
 import { Head } from '@unhead/vue/components';
 import dayjs from 'dayjs';
@@ -208,6 +213,28 @@ const {
   })),
 );
 
+// Same query as the members list, so it is usually already in cache. Every member with a
+// onboarding date counts, whatever the status: the onboarding took place even if they ordered since.
+const { data: members } = useAppQuery(
+  computed(() => ({
+    queryKey: membersQueryKeys.all(),
+    queryFn: () => getAllMembers(),
+  })),
+);
+
+// `onboardingAt` is an ISO instant: the day it falls on is the one in Paris, not in UTC
+const onboardingsByDate = computed(() => {
+  const onboardings = new Map<string, MemberListItem[]>();
+  [...(members.value ?? [])]
+    .filter((member) => member.onboardingAt)
+    .sort(compareByOnboardingDate())
+    .forEach((member) => {
+      const date = getParisDay(member.onboardingAt);
+      onboardings.set(date, [...(onboardings.get(date) ?? []), member]);
+    });
+  return onboardings;
+});
+
 const calendar = computed(() => {
   return Array.from({
     length: dayjs(calendarPeriod.value?.end).diff(calendarPeriod.value?.start, 'days') + 1,
@@ -219,6 +246,7 @@ const calendar = computed(() => {
       date,
       isSelected: date === props.date,
       attendance: attendanceForThisDate,
+      onboardings: onboardingsByDate.value.get(date) ?? [],
     };
   });
 });

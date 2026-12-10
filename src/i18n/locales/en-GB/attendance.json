@@ -2,10 +2,11 @@
   "calendar": {
     "tile": {
       "attending": "No one | {count} attendee | {count} attendees",
-      "debt": "No debt | {count} indebted | {count} indebted"
+      "debt": "No debt | {count} indebted | {count} indebted",
+      "onboardings": "No visit | {count} visit | {count} visits"
     }
   },
-  "description": "Who was there? Who did what? Who owes money?",
+  "description": "Attendance and visits by date",
   "detail": {
     "activity": {
       "value": {
@@ -18,6 +19,9 @@
     "empty": {
       "description": "Apparently, no one showed up on this day.",
       "title": "No one"
+    },
+    "onboardings": {
+      "title": "Visits"
     },
     "search": {
       "empty": {
@@ -41,6 +45,7 @@
   "head": {
     "title": "@:attendance.title"
   },
+  "heading": "Calendar",
   "navigation": {
     "nextMonth": "Next month",
     "previousMonth": "Previous month",

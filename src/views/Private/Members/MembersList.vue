@@ -26,40 +26,22 @@
     </header>
 
     <section class="mt-6 flex flex-row flex-wrap-reverse place-items-start justify-between gap-3">
-      <nav class="flex flex-row gap-x-3 overflow-x-auto px-3 sm:px-0">
-        <RouterLink
-          v-for="listTab in ALL_TABS"
-          :key="`list-tab-${listTab.key}`"
-          :aria-current="listTab.hash === tab ? 'page' : undefined"
-          :class="[
-            listTab.hash === tab
-              ? 'border-indigo-500 text-indigo-600 dark:text-indigo-500'
-              : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-400 hover:dark:border-gray-600 hover:dark:text-gray-200',
-            'border-b-2 px-1 pt-2.5 pb-4 text-sm font-medium whitespace-nowrap',
-          ]"
-          replace
-          :to="{
-            ...route,
-            query: { ...route.query, slice: undefined },
-            hash: listTab.hash ? `#${listTab.hash}` : '',
-          }">
-          {{
-            $t(`members.list.tabs.${listTab.key}`, {
-              count: listTab.count || 0,
-            })
-          }}
-          <span
-            v-if="!isNil(listTab.count)"
-            :class="[
-              listTab.hash === tab
-                ? 'bg-purple-100 text-purple-600 dark:bg-purple-900 dark:text-purple-300'
-                : 'bg-gray-100 text-gray-900 dark:bg-gray-700 dark:text-gray-100',
-              'ml-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-medium',
-            ]">
-            {{ listTab.count }}
-          </span>
-        </RouterLink>
-      </nav>
+      <AppTabs
+        :selected="selectedTab?.key ?? ''"
+        :tabs="
+          ALL_TABS.map(({ key, hash, count, loading }) => ({
+            key,
+            label: $t(`members.list.tabs.${key}`, { count: count || 0 }),
+            count,
+            loading,
+            to: {
+              ...route,
+              query: { ...route.query, slice: undefined, onboarding: undefined },
+              hash: hash ? `#${hash}` : '',
+            },
+          }))
+        "
+        variant="underline" />
 
       <div class="mx-3 w-full max-w-lg min-w-96 shrink grow basis-0 sm:mx-0">
         <label class="sr-only" for="members-search">{{ $t('members.list.search.label') }}</label>
@@ -74,7 +56,7 @@
           :placeholder="$t('members.list.search.placeholder')"
           type="search">
           <template #after>
-            <Menu as="div" class="relative -ml-px block">
+            <Menu v-if="!isOnboardingsTab" as="div" class="relative -ml-px block">
               <MenuButton
                 class="relative -ml-px inline-flex h-full items-center rounded-r-md border border-gray-300 bg-gray-50 px-4 py-2 font-medium text-gray-700 hover:bg-gray-100 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none sm:text-sm dark:border-neutral-600 dark:bg-zinc-800 dark:text-gray-300 dark:hover:bg-zinc-700/50 dark:active:bg-zinc-700/80">
                 <AppIcon class="size-5 shrink-0 text-gray-400" :icon="mdiSort" />
@@ -133,11 +115,33 @@
       </div>
     </section>
 
+    <AppTabs
+      v-if="isOnboardingsTab"
+      :label="$t('members.list.tabs.onboardings', 2)"
+      :selected="selectedOnboardingTab.key"
+      :tabs="
+        onboardingTabs.map(({ key, label, count }) => ({
+          key,
+          label: $t(`members.list.onboardingTabs.${label}`),
+          count,
+          to: {
+            ...route,
+            query: {
+              ...route.query,
+              slice: undefined,
+              onboarding: key === DEFAULT_ONBOARDING_TAB ? undefined : key,
+            },
+          },
+        }))
+      " />
+
     <section class="flex flex-col-reverse items-stretch gap-3 md:flex-row">
       <div
         class="relative flex grow flex-col border-t border-gray-200 sm:rounded-t-md dark:border-stone-700">
         <div
-          v-if="isFetchingMembers || isFetchingVotingMembers || state.isSearching"
+          v-if="
+            isFetchingMembers || (tab === 'voting' && isFetchingVotingMembers) || state.isSearching
+          "
           class="sticky top-[67px] w-full sm:top-[3px]">
           <LoadingProgressBar class="absolute top-[-3px] h-[2px] w-full" />
         </div>
@@ -154,7 +158,12 @@
           <EmptyState
             v-else-if="!slicedList.length"
             class="m-auto pt-6 pb-24"
-            :title="$t('members.list.empty.title')" />
+            :description="
+              isOnboardingsTab && !queryState.search
+                ? $t(`members.list.empty.onboardings.${selectedOnboardingTab.label}.description`)
+                : undefined
+            "
+            :title="emptyTitle" />
           <template v-else>
             <li v-for="member in slicedList" :key="`member-${member._id}`">
               <RouterLink
@@ -163,7 +172,7 @@
                   name: ROUTE_NAMES.MEMBERS.DETAIL.INDEX,
                   params: { memberId: member._id },
                 }">
-                <MembersListCard :member="member" />
+                <MembersListCard :member="member" :show-onboarding="isOnboardingsTab" />
               </RouterLink>
             </li>
           </template>
@@ -249,8 +258,15 @@
 
 <script setup lang="ts">
 import MembersListCard from './MembersListCard.vue';
+import { isRegularMember } from './memberOnboardings';
+import {
+  DEFAULT_ONBOARDING_TAB,
+  useLegacyProspectsRedirect,
+  useMemberOnboardingTabs,
+} from './useMemberOnboardingTabs';
 import AnimatedNumber from '@/components/AnimatedNumber.vue';
 import AppIcon from '@/components/AppIcon.vue';
+import AppTabs from '@/components/AppTabs.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import ErrorBadge from '@/components/ErrorBadge.vue';
 import LoadingProgressBar from '@/components/LoadingProgressBar.vue';
@@ -273,7 +289,6 @@ import { mdiCheck, mdiChevronDown, mdiSort } from '@mdi/js';
 import { Head } from '@unhead/vue/components';
 import { useDebounceFn } from '@vueuse/core';
 import dayjs from 'dayjs';
-import { isNil } from 'lodash';
 import { computed, nextTick, reactive, ref, toRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { parseAsInteger, parseAsString, useQueryStates } from 'vue-qs';
@@ -284,6 +299,7 @@ interface Tab {
   hash: string;
   filter?: (m: MemberListItem) => boolean;
   count?: number;
+  loading?: boolean;
 }
 
 interface ListSorter {
@@ -330,6 +346,7 @@ const queryState = useQueryStates({
   search: parseAsString.withDefault(''),
   sort: parseAsString.withDefault('lastSeen'),
   slice: parseAsInteger.withDefault(SLICE_STEP),
+  onboarding: parseAsString.withDefault(DEFAULT_ONBOARDING_TAB),
 });
 
 const route = useRoute();
@@ -361,11 +378,11 @@ const {
   computed(() => ({
     queryKey: membersQueryKeys.allVoting(),
     queryFn: () => getVotingMembers(),
-    enabled: props.tab === 'voting',
   })),
 );
 
-const filteredList = computed(() => {
+// Everyone matching the search, people with an onboarding and no order included (their tab needs them)
+const searchedList = computed(() => {
   return (members.value || [])
     .filter((member) =>
       searchIn(
@@ -392,6 +409,12 @@ const filteredList = computed(() => {
     .sort(ALL_LIST_SORTERS.value.find((s) => s.key === queryState.sort)?.sort);
 });
 
+// Regular members only: people who never ordered would skew the counts and the totals
+const filteredList = computed(() => searchedList.value.filter(isRegularMember));
+
+const { onboardingTabs, selectedOnboardingTab, onboardingList, upcomingCount } =
+  useMemberOnboardingTabs(searchedList, toRef(queryState, 'onboarding'));
+
 const ALL_TABS = computed<Tab[]>(() => [
   {
     key: 'all',
@@ -412,19 +435,43 @@ const ALL_TABS = computed<Tab[]>(() => [
     hash: 'voting',
     filter: (member: MemberListItem) =>
       votingMembers.value?.some(({ email }) => member.email === email) || false,
+    loading: isPendingVotingMembers.value,
     count: isPendingVotingMembers.value
       ? undefined
       : filteredList.value.filter(
           (member) => votingMembers.value?.some(({ email }) => member.email === email) || false,
         ).length,
   },
+  {
+    key: 'onboardings',
+    hash: 'onboarding',
+    count: upcomingCount.value,
+  },
 ]);
 
 const selectedTab = computed(() => ALL_TABS.value.find((t) => t.hash === props.tab));
 
+// People with an onboarding and no order are kept out of the other tabs, and the onboardings tab has its own
+// order: it ignores the user's sort choice
+const isOnboardingsTab = computed(() => selectedTab.value?.key === 'onboardings');
+
 const tabFilteredList = computed(() =>
-  filteredList.value.filter(selectedTab.value?.filter ?? (() => true)),
+  isOnboardingsTab.value
+    ? onboardingList.value
+    : filteredList.value.filter(selectedTab.value?.filter ?? (() => true)),
 );
+
+const emptyTitle = computed(() =>
+  isOnboardingsTab.value
+    ? i18n.t(
+        queryState.search
+          ? 'members.list.empty.onboardings.search'
+          : `members.list.empty.onboardings.${selectedOnboardingTab.value.label}.title`,
+      )
+    : i18n.t('members.list.empty.title'),
+);
+
+useLegacyProspectsRedirect(toRef(props, 'tab'));
 
 const totalDebt = computed(() =>
   filteredList.value.reduce(

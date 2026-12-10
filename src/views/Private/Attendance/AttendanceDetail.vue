@@ -89,15 +89,52 @@
         </AppSearchField>
       </header>
 
+      <section v-if="onboardings.length" class="mt-4 mb-6">
+        <h2 class="mb-2 px-3 text-sm font-semibold text-gray-900 sm:px-0 dark:text-gray-100">
+          {{ $t('attendance.detail.onboardings.title') }}
+        </h2>
+        <ol
+          class="divide-y divide-gray-200 bg-white text-sm ring-1 ring-black/5 dark:divide-neutral-700 dark:bg-neutral-800"
+          role="list">
+          <li v-for="onboarding in onboardings" :key="onboarding._id">
+            <RouterLink
+              class="flex w-full transition-colors hover:bg-gray-50 active:bg-gray-100 dark:hover:bg-neutral-900/50 dark:active:bg-neutral-900"
+              :to="{
+                name: ROUTE_NAMES.MEMBERS.DETAIL.INDEX,
+                params: { memberId: onboarding._id },
+              }">
+              <MemberCard class="w-full" :member="onboarding">
+                <div class="mt-3 flex shrink flex-row flex-wrap items-center gap-2">
+                  <time
+                    class="text-sm font-medium text-gray-900 dark:text-gray-100"
+                    :datetime="onboarding.onboardingAt as string">
+                    {{ formatInParis(onboarding.onboardingAt, 'LT') }}
+                  </time>
+                  <OnboardingStateBadge :member="onboarding" />
+                </div>
+                <template #append>
+                  <AppIcon
+                    class="mr-1.5 ml-auto size-6 shrink-0 text-gray-400 dark:text-gray-500"
+                    :icon="mdiChevronRight" />
+                </template>
+              </MemberCard>
+            </RouterLink>
+          </li>
+        </ol>
+      </section>
+
       <template v-if="attendance?.date && attendance.date === date">
-        <EmptyState
-          v-if="!attendance?.data.members.length"
-          :animation="EmptyOffice"
-          animation-class="!-my-8"
-          class="mx-auto my-16 lg:my-32"
-          :description="$t('attendance.detail.empty.description')"
-          loop
-          :title="$t('attendance.detail.empty.title')" />
+        <!-- Nobody can have attended a future day: no empty state there -->
+        <template v-if="!attendance?.data.members.length">
+          <EmptyState
+            v-if="!isFutureDate"
+            :animation="EmptyOffice"
+            animation-class="!-my-8"
+            class="mx-auto my-16 lg:my-32"
+            :description="$t('attendance.detail.empty.description')"
+            loop
+            :title="$t('attendance.detail.empty.title')" />
+        </template>
         <EmptyState
           v-else-if="queryState.search && !filteredList.length"
           class="mx-auto my-16 lg:my-32"
@@ -135,7 +172,9 @@ import SelectCalendarDate from '@/assets/animations/select-calendar-date.lottie'
 import AppIcon from '@/components/AppIcon.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import LoadingSpinner from '@/components/LoadingSpinner.vue';
+import MemberCard from '@/components/MemberCard.vue';
 import AppSearchField from '@/components/form/AppSearchField.vue';
+import { DATE_FORMAT, formatInParis, getParisDay } from '@/helpers/dates';
 import { searchIn } from '@/helpers/text';
 import { ROUTE_NAMES } from '@/router/names';
 import {
@@ -143,6 +182,8 @@ import {
   AttendingMember,
   computeActivityFromAttendance,
 } from '@/services/api/attendance';
+import { MemberListItem } from '@/services/api/members';
+import OnboardingStateBadge from '@/views/Private/Members/OnboardingStateBadge.vue';
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/vue';
 import { mdiCheck, mdiChevronDown, mdiChevronRight, mdiMagnify, mdiSort } from '@mdi/js';
 import dayjs from 'dayjs';
@@ -185,12 +226,19 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  onboardings: {
+    type: Array as PropType<MemberListItem[]>,
+    default: () => [],
+  },
 });
 
 const queryState = useQueryStates({
   search: parseAsString.withDefault(''),
   sort: parseAsString.withDefault('activity'),
 });
+
+// Strictly after today in Paris (today itself keeps its empty state)
+const isFutureDate = computed(() => dayjs(props.date, DATE_FORMAT).isAfter(getParisDay(), 'day'));
 
 const filteredList = computed(() => {
   return (props.attendance?.data.members || [])

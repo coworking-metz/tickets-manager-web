@@ -226,18 +226,18 @@ const fullname = computed<string>(() =>
 
 const tabs = computed(() => [
   {
-    label: i18n.t('members.detail.tabs.timeline'),
-    to: {
-      name: ROUTE_NAMES.MEMBERS.DETAIL.TIMELINE.INDEX,
-    },
-    active: doesRouteBelongsTo(route, ROUTE_NAMES.MEMBERS.DETAIL.TIMELINE),
-  },
-  {
     label: i18n.t('members.detail.tabs.profile'),
     to: {
       name: ROUTE_NAMES.MEMBERS.DETAIL.PROFILE.INDEX,
     },
     active: doesRouteBelongsTo(route, ROUTE_NAMES.MEMBERS.DETAIL.PROFILE),
+  },
+  {
+    label: i18n.t('members.detail.tabs.timeline'),
+    to: {
+      name: ROUTE_NAMES.MEMBERS.DETAIL.TIMELINE.INDEX,
+    },
+    active: doesRouteBelongsTo(route, ROUTE_NAMES.MEMBERS.DETAIL.TIMELINE),
   },
   {
     label: i18n.t('members.detail.tabs.orders'),

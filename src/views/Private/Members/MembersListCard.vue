@@ -31,7 +31,10 @@
             </p>
 
             <div
-              v-if="isMemberBalanceInsufficient(member) || isMembershipNonCompliant(member)"
+              v-if="
+                isRegularMember(member) &&
+                (isMemberBalanceInsufficient(member) || isMembershipNonCompliant(member))
+              "
               class="mt-3 flex shrink flex-row items-center gap-1">
               <span
                 v-if="isMemberBalanceInsufficient(member)"
@@ -58,8 +61,34 @@
             <LoadingSkeleton class="mt-2 h-4 w-48" />
           </template>
         </div>
+        <div
+          v-if="member?.onboardingAt && (showOnboarding || !isRegularMember(member))"
+          class="flex min-w-48 shrink flex-col gap-1 sm:items-end">
+          <i18n-t
+            class="flex flex-col text-gray-500 sm:items-end sm:text-sm dark:text-gray-400"
+            keypath="members.list.onboarding.label"
+            scope="global"
+            tag="p">
+            <template #date>
+              <time
+                class="inline-block font-medium text-gray-900 dark:text-gray-100"
+                :datetime="member.onboardingAt">
+                {{ onboardingDate }}
+              </time>
+            </template>
+          </i18n-t>
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1 sm:justify-end">
+            <OnboardingStateBadge :member="member" />
+            <p
+              v-if="onboardingOrderCountLabel"
+              class="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+              <AppIcon class="size-4 shrink-0" :icon="mdiCartOutline" />
+              {{ onboardingOrderCountLabel }}
+            </p>
+          </div>
+        </div>
         <i18n-t
-          v-if="member?.attending"
+          v-else-if="member?.attending"
           class="flex min-w-48 shrink flex-col text-gray-500 sm:items-end sm:text-sm dark:text-gray-400"
           keypath="members.detail.profile.attending"
           scope="global"
@@ -101,14 +130,20 @@
 
 <script setup lang="ts">
 import MembersThumbnail from './MembersThumbnail.vue';
+import OnboardingStateBadge from './OnboardingStateBadge.vue';
+import { getOnboardingKind, isRegularMember } from './memberOnboardings';
+import AppIcon from '@/components/AppIcon.vue';
 import LoadingSkeleton from '@/components/LoadingSkeleton.vue';
+import { formatInParis } from '@/helpers/dates';
 import {
   MemberListItem,
   isMemberBalanceInsufficient,
   isMembershipNonCompliant,
 } from '@/services/api/members';
+import { mdiCartOutline } from '@mdi/js';
 import dayjs from 'dayjs';
 import { PropType, computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 
 const props = defineProps({
   member: {
@@ -119,11 +154,39 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  // Shows the onboarding date even for someone who has since ordered (onboardings tab)
+  showOnboarding: {
+    type: Boolean,
+    default: false,
+  },
 });
+
+const i18n = useI18n();
 
 const fullname = computed<string>(() =>
   [props.member?.firstName, props.member?.lastName].filter(Boolean).join(' '),
 );
+
+// An upcoming onboarding shows its time, a past one only its day
+const onboardingDate = computed<string>(() => {
+  const { onboardingAt } = props.member ?? {};
+  if (!onboardingAt) {
+    return '';
+  }
+  return formatInParis(
+    onboardingAt,
+    getOnboardingKind(props.member) === 'upcoming' ? 'ddd LL, LT' : 'LL',
+  );
+});
+
+// Orders placed since the onboarding: meaningless (always 0) while the onboarding is still to come
+const onboardingOrderCountLabel = computed<string | null>(() => {
+  const { onboardingOrderCount } = props.member ?? {};
+  if (onboardingOrderCount == null || getOnboardingKind(props.member) === 'upcoming') {
+    return null;
+  }
+  return i18n.t('members.list.onboardingOrderCount', { count: onboardingOrderCount });
+});
 
 const badgeEmoji = '🪪';
 </script>

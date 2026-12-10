@@ -65,6 +65,39 @@
     "onFetch": {
       "fail": "Unable to load the member's details"
     },
+    "onboarding": {
+      "description": "Date and time of the visit booked on the “Rejoindre” website.\nIt is stored in WordPress.",
+      "done": {
+        "button": "Validate visit",
+        "confirm": "Confirm that the visit of {name} took place?",
+        "fail": "The visit of {name} could not be marked as done.",
+        "label": "Visit done",
+        "success": "The visit of {name} has been marked as done.",
+        "undo": {
+          "confirm": "Cancel the confirmation of the visit of {name}?",
+          "fail": "The confirmation of the visit of {name} could not be cancelled.",
+          "success": "The confirmation of the visit of {name} has been cancelled.",
+          "title": "Cancel the visit confirmation"
+        }
+      },
+      "label": "Visit date and time",
+      "onRemove": {
+        "confirm": "Remove the visit of {name}? The date is also removed from WordPress.",
+        "fail": "The visit of {name} could not be removed.",
+        "success": "The visit of {name} has been removed."
+      },
+      "onUpdate": {
+        "fail": "The visit of {name} could not be saved.",
+        "success": "The visit of {name} has been saved."
+      },
+      "remove": "Remove the visit",
+      "save": "Save the date",
+      "status": {
+        "prospect": "Prospect: the visit is over, with no order.",
+        "upcoming": "Visitor: the visit is today or later, with no order."
+      },
+      "title": "Visit"
+    },
     "orders": {
       "description": "All orders placed by this member, along with their amounts.\nOrders for coffee and other goodies like donations are excluded.",
       "memberships": {
@@ -248,6 +281,9 @@
         "fail": "Unable to update {name}",
         "success": "{name} updated"
       },
+      "onboarding": {
+        "label": "Visit on"
+      },
       "picture": {
         "label": "Profile Picture"
       },
@@ -294,6 +330,25 @@
   },
   "list": {
     "empty": {
+      "onboardings": {
+        "all": {
+          "description": "Recorded visits will show up here.",
+          "title": "No visits"
+        },
+        "converted": {
+          "description": "People who visited and have since ordered will show up here.",
+          "title": "No converted visits"
+        },
+        "notConverted": {
+          "description": "People who visited without ordering will show up here.",
+          "title": "No unconverted visits"
+        },
+        "search": "No visit matches the search",
+        "upcoming": {
+          "description": "Upcoming visits will show up here.",
+          "title": "No upcoming visits"
+        }
+      },
       "title": "It's empty around here"
     },
     "head": {
@@ -318,6 +373,24 @@
     "onFetchVotingMembers": {
       "fail": "Unable to fetch voting members list"
     },
+    "onboarding": {
+      "label": "Visit on {date}"
+    },
+    "onboardingOrderCount": "No order since | {count} order since | {count} orders since",
+    "onboardingState": {
+      "done": "Done",
+      "notDone": "Not done",
+      "origin": {
+        "declared": "Declared done",
+        "ordered": "Has ordered since"
+      }
+    },
+    "onboardingTabs": {
+      "all": "All",
+      "converted": "Converted",
+      "notConverted": "Not converted",
+      "upcoming": "Upcoming"
+    },
     "search": {
       "label": "Search for a member",
       "placeholder": "@:members.list.search.label"
@@ -335,6 +408,7 @@
       "all": "All",
       "attending": "Attending",
       "nonCompliant": "Non compliant",
+      "onboardings": "Visits",
       "voting": "Voting"
     },
     "title": "Members"

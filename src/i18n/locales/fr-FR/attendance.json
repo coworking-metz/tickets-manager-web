@@ -2,10 +2,11 @@
   "calendar": {
     "tile": {
       "attending": "Personne | {count} présent | {count} présents",
-      "debt": "Aucune dette | {count} redevable | {count} redevables"
+      "debt": "Aucune dette | {count} redevable | {count} redevables",
+      "onboardings": "Aucune visite | {count} visite | {count} visites"
     }
   },
-  "description": "Qui était là ? Qui a fait quoi ? Qui doit de la moula ?",
+  "description": "Liste des présences et des visites par date",
   "detail": {
     "activity": {
       "value": {
@@ -18,6 +19,9 @@
     "empty": {
       "description": "Apparemment, personne ne s'est présenté ce jour-ci.",
       "title": "Personne"
+    },
+    "onboardings": {
+      "title": "Visites"
     },
     "search": {
       "empty": {
@@ -41,6 +45,7 @@
   "head": {
     "title": "@:attendance.title"
   },
+  "heading": "Calendrier",
   "navigation": {
     "nextMonth": "Mois suivant",
     "previousMonth": "Mois précédent",
