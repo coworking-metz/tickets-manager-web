@@ -65,6 +65,39 @@
     "onFetch": {
       "fail": "Impossible de récupérer\nles informations du membre"
     },
+    "onboarding": {
+      "description": "Date et heure du rendez-vous de visite pris sur le site « Rejoindre ».\nElle est enregistrée dans WordPress.",
+      "done": {
+        "button": "Valider la visite",
+        "confirm": "Confirmer que la visite de {name} a bien eu lieu ?",
+        "fail": "La visite de {name} n'a pas pu être marquée comme effectuée.",
+        "label": "Visite effectuée",
+        "success": "La visite de {name} est marquée comme effectuée.",
+        "undo": {
+          "confirm": "Annuler la confirmation de la visite de {name} ?",
+          "fail": "La confirmation de la visite de {name} n'a pas pu être annulée.",
+          "success": "La confirmation de la visite de {name} est annulée.",
+          "title": "Annuler la confirmation de la visite"
+        }
+      },
+      "label": "Date et heure de la visite",
+      "onRemove": {
+        "confirm": "Supprimer la visite de {name} ? La date est aussi retirée de WordPress.",
+        "fail": "La visite de {name} n'a pas pu être supprimée.",
+        "success": "La visite de {name} est supprimée."
+      },
+      "onUpdate": {
+        "fail": "La visite de {name} n'a pas pu être enregistrée.",
+        "success": "La visite de {name} est enregistrée."
+      },
+      "remove": "Supprimer la visite",
+      "save": "Enregistrer la date",
+      "status": {
+        "prospect": "Prospect : la visite est passée, sans commande.",
+        "upcoming": "Visiteur : la visite a lieu aujourd'hui ou plus tard, sans commande."
+      },
+      "title": "Visite"
+    },
     "orders": {
       "description": "Toutes les commandes passées par ce membre, ainsi que leur montant.\nLes commandes de café et autres joyeusetés comme les dons sont exclues.",
       "memberships": {
@@ -247,6 +280,9 @@
       "onUpdate": {
         "fail": "Impossible de mettre à jour {name}",
         "success": "{name} mis à jour"
+      },
+      "onboarding": {
+        "label": "Visite le"
       },
       "picture": {
         "label": "Photo de profil"

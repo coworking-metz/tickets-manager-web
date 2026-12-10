@@ -65,6 +65,39 @@
     "onFetch": {
       "fail": "Unable to load the member's details"
     },
+    "onboarding": {
+      "description": "Date and time of the visit booked on the “Rejoindre” website.\nIt is stored in WordPress.",
+      "done": {
+        "button": "Validate visit",
+        "confirm": "Confirm that the visit of {name} took place?",
+        "fail": "The visit of {name} could not be marked as done.",
+        "label": "Visit done",
+        "success": "The visit of {name} has been marked as done.",
+        "undo": {
+          "confirm": "Cancel the confirmation of the visit of {name}?",
+          "fail": "The confirmation of the visit of {name} could not be cancelled.",
+          "success": "The confirmation of the visit of {name} has been cancelled.",
+          "title": "Cancel the visit confirmation"
+        }
+      },
+      "label": "Visit date and time",
+      "onRemove": {
+        "confirm": "Remove the visit of {name}? The date is also removed from WordPress.",
+        "fail": "The visit of {name} could not be removed.",
+        "success": "The visit of {name} has been removed."
+      },
+      "onUpdate": {
+        "fail": "The visit of {name} could not be saved.",
+        "success": "The visit of {name} has been saved."
+      },
+      "remove": "Remove the visit",
+      "save": "Save the date",
+      "status": {
+        "prospect": "Prospect: the visit is over, with no order.",
+        "upcoming": "Visitor: the visit is today or later, with no order."
+      },
+      "title": "Visit"
+    },
     "orders": {
       "description": "All orders placed by this member, along with their amounts.\nOrders for coffee and other goodies like donations are excluded.",
       "memberships": {
@@ -247,6 +280,9 @@
       "onUpdate": {
         "fail": "Unable to update {name}",
         "success": "{name} updated"
+      },
+      "onboarding": {
+        "label": "Visit on"
       },
       "picture": {
         "label": "Profile Picture"

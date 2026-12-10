@@ -3,6 +3,7 @@
     class="max-sm:px-3"
     :description="$t('members.detail.profile.description')"
     :title="$t('members.detail.profile.title')">
+    <MemberOnboardingPanel v-if="isOnboardingEditable" class="mb-3" :member-id="memberId" />
     <MemberProfilePanel :member-id="memberId" />
     <MemberDevicesPanel class="mt-3" :member-id="memberId" />
     <MemberCapabilitesPanel class="mt-3" :member-id="memberId" />
@@ -20,6 +21,17 @@
             v-else
             class="mt-1 text-3xl font-semibold tracking-tight text-gray-900 dark:text-gray-100">
             {{ dayjs(member?.created).format('ll') }}
+          </dd>
+        </AppPanel>
+
+        <AppPanel
+          v-if="member?.onboardingAt && hasOrderedSinceOnboarding"
+          class="flex min-w-48 shrink grow basis-0 flex-col">
+          <dt class="truncate font-medium text-gray-500 sm:text-sm dark:text-gray-400">
+            {{ $t('members.detail.profile.onboarding.label') }}
+          </dt>
+          <dd class="mt-1 text-3xl font-semibold tracking-tight text-gray-900 dark:text-gray-100">
+            {{ dayjs(member.onboardingAt).format('ll') }}
           </dd>
         </AppPanel>
 
@@ -141,6 +153,7 @@
 import MemberCapabilitesPanel from './MemberCapabilitesPanel.vue';
 import MemberDevicesPanel from './MemberDevicesPanel.vue';
 import MemberImpersonationPanel from './MemberImpersonationPanel.vue';
+import MemberOnboardingPanel from './MemberOnboardingPanel.vue';
 import MemberProfilePanel from './MemberProfilePanel.vue';
 import MemberWordpressPanel from './MemberWordpressPanel.vue';
 import SectionRow from './SectionRow.vue';
@@ -148,7 +161,9 @@ import AnimatedNumber from '@/components/AnimatedNumber.vue';
 import LoadingSkeleton from '@/components/LoadingSkeleton.vue';
 import AppPanel from '@/components/layout/AppPanel.vue';
 import { formatAmount } from '@/helpers/currency';
+import { DATE_FORMAT, getParisDay } from '@/helpers/dates';
 import { getMember, getMemberActivity } from '@/services/api/members';
+import { getAllMemberMemberships } from '@/services/api/memberships';
 import { getAllMemberSubscriptions } from '@/services/api/subscriptions';
 import { getAllMemberTickets } from '@/services/api/tickets';
 import { membersQueryKeys, useAppQuery } from '@/services/query';
@@ -188,6 +203,36 @@ const { data: subscriptions } = useAppQuery(
     queryKey: membersQueryKeys.subscriptionsById(props.memberId),
     queryFn: () => getAllMemberSubscriptions(props.memberId),
   })),
+);
+
+const { data: memberships } = useAppQuery(
+  computed(() => ({
+    queryKey: membersQueryKeys.membershipsById(props.memberId),
+    queryFn: () => getAllMemberMemberships(props.memberId),
+  })),
+);
+
+// Once the member ordered something since the onboarding (the day of the onboarding included), the onboarding
+// is history: the date is shown as a card instead of an editable block.
+const hasOrderedSinceOnboarding = computed<boolean>(() => {
+  const onboardingDay = member.value?.onboardingAt && getParisDay(member.value.onboardingAt);
+  if (!onboardingDay) {
+    return false;
+  }
+  const orders = [
+    ...(tickets.value ?? []),
+    ...(subscriptions.value ?? []),
+    ...(memberships.value ?? []),
+  ];
+  return orders.some(({ purchased }) => dayjs(purchased).format(DATE_FORMAT) >= onboardingDay);
+});
+
+// Wait for every order list before deciding, to avoid showing the block for a moment.
+const isOnboardingEditable = computed<boolean>(
+  () =>
+    Boolean(member.value?.onboardingAt) &&
+    Boolean(tickets.value && subscriptions.value && memberships.value) &&
+    !hasOrderedSinceOnboarding.value,
 );
 
 const totalTicketsCount = computed<number>(() => {

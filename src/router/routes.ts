@@ -49,7 +49,7 @@ export const routes: RouteRecordRaw[] = [
               {
                 path: '',
                 name: ROUTE_NAMES.MEMBERS.DETAIL.INDEX,
-                redirect: { name: ROUTE_NAMES.MEMBERS.DETAIL.TIMELINE.INDEX },
+                redirect: { name: ROUTE_NAMES.MEMBERS.DETAIL.PROFILE.INDEX },
               },
               {
                 path: 'timeline',
@@ -142,7 +142,7 @@ export const routes: RouteRecordRaw[] = [
               },
               {
                 path: ':catchAll(.*)',
-                redirect: { name: ROUTE_NAMES.MEMBERS.DETAIL.TIMELINE.INDEX },
+                redirect: { name: ROUTE_NAMES.MEMBERS.DETAIL.PROFILE.INDEX },
               },
             ],
           },
