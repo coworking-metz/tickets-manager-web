@@ -1,7 +1,7 @@
 <template>
   <div
     :class="[
-      'group flex h-14 flex-col items-center justify-center overflow-hidden py-2 text-gray-500 transition-colors focus:z-10 lg:h-20 dark:text-gray-400',
+      'group relative flex h-14 flex-col items-center justify-center overflow-hidden py-2 text-gray-500 transition-colors focus:z-10 lg:h-20 dark:text-gray-400',
       selected
         ? 'bg-amber-500 text-white! shadow-inner hover:bg-amber-700 active:bg-amber-800 dark:bg-amber-800 dark:hover:bg-amber-700 dark:active:bg-amber-600'
         : inCurrentMonth
@@ -24,6 +24,20 @@
           thickness="0.25rem" />
       </div>
     </CircularProgress>
+    <span
+      v-if="onboardingsCount"
+      :class="[
+        'absolute top-1 right-1 inline-flex size-4 items-center justify-center rounded-full text-[0.625rem] leading-none font-bold lg:top-1.5 lg:right-1.5 lg:size-5 lg:text-xs',
+        selected
+          ? 'bg-white text-amber-700 dark:bg-neutral-900 dark:text-amber-400'
+          : 'bg-sky-500 text-white dark:bg-sky-600',
+      ]"
+      :title="$t('attendance.calendar.tile.onboardings', { count: onboardingsCount })">
+      <span aria-hidden="true">{{ onboardingsCount }}</span>
+      <span class="sr-only">
+        {{ $t('attendance.calendar.tile.onboardings', { count: onboardingsCount }) }}
+      </span>
+    </span>
   </div>
 </template>
 
@@ -54,6 +68,10 @@ const props = defineProps({
   attendance: {
     type: Object as PropType<AttendancePeriod<'day'>>,
     default: null,
+  },
+  onboardingsCount: {
+    type: Number,
+    default: 0,
   },
   inCurrentMonth: {
     type: Boolean,
