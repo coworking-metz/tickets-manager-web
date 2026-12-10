@@ -58,6 +58,10 @@
             ]">
             {{ listTab.count }}
           </span>
+          <span
+            v-else-if="listTab.key === 'voting' && isPendingVotingMembers"
+            aria-hidden="true"
+            class="ml-2 inline-block h-5 w-8 animate-pulse rounded-full bg-gray-100 align-middle dark:bg-gray-700" />
         </RouterLink>
       </nav>
 
@@ -137,7 +141,9 @@
       <div
         class="relative flex grow flex-col border-t border-gray-200 sm:rounded-t-md dark:border-stone-700">
         <div
-          v-if="isFetchingMembers || isFetchingVotingMembers || state.isSearching"
+          v-if="
+            isFetchingMembers || (tab === 'voting' && isFetchingVotingMembers) || state.isSearching
+          "
           class="sticky top-[67px] w-full sm:top-[3px]">
           <LoadingProgressBar class="absolute top-[-3px] h-[2px] w-full" />
         </div>
@@ -361,7 +367,6 @@ const {
   computed(() => ({
     queryKey: membersQueryKeys.allVoting(),
     queryFn: () => getVotingMembers(),
-    enabled: props.tab === 'voting',
   })),
 );
 
