@@ -26,44 +26,22 @@
     </header>
 
     <section class="mt-6 flex flex-row flex-wrap-reverse place-items-start justify-between gap-3">
-      <nav class="flex flex-row gap-x-3 overflow-x-auto px-3 sm:px-0">
-        <RouterLink
-          v-for="listTab in ALL_TABS"
-          :key="`list-tab-${listTab.key}`"
-          :aria-current="listTab.hash === tab ? 'page' : undefined"
-          :class="[
-            listTab.hash === tab
-              ? 'border-indigo-500 text-indigo-600 dark:text-indigo-500'
-              : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-400 hover:dark:border-gray-600 hover:dark:text-gray-200',
-            'border-b-2 px-1 pt-2.5 pb-4 text-sm font-medium whitespace-nowrap',
-          ]"
-          replace
-          :to="{
-            ...route,
-            query: { ...route.query, slice: undefined, onboarding: undefined },
-            hash: listTab.hash ? `#${listTab.hash}` : '',
-          }">
-          {{
-            $t(`members.list.tabs.${listTab.key}`, {
-              count: listTab.count || 0,
-            })
-          }}
-          <span
-            v-if="!isNil(listTab.count)"
-            :class="[
-              listTab.hash === tab
-                ? 'bg-purple-100 text-purple-600 dark:bg-purple-900 dark:text-purple-300'
-                : 'bg-gray-100 text-gray-900 dark:bg-gray-700 dark:text-gray-100',
-              'ml-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-medium',
-            ]">
-            {{ listTab.count }}
-          </span>
-          <span
-            v-else-if="listTab.key === 'voting' && isPendingVotingMembers"
-            aria-hidden="true"
-            class="ml-2 inline-block h-5 w-8 animate-pulse rounded-full bg-gray-100 align-middle dark:bg-gray-700" />
-        </RouterLink>
-      </nav>
+      <AppTabs
+        :selected="selectedTab?.key ?? ''"
+        :tabs="
+          ALL_TABS.map(({ key, hash, count, loading }) => ({
+            key,
+            label: $t(`members.list.tabs.${key}`, { count: count || 0 }),
+            count,
+            loading,
+            to: {
+              ...route,
+              query: { ...route.query, slice: undefined, onboarding: undefined },
+              hash: hash ? `#${hash}` : '',
+            },
+          }))
+        "
+        variant="underline" />
 
       <div class="mx-3 w-full max-w-lg min-w-96 shrink grow basis-0 sm:mx-0">
         <label class="sr-only" for="members-search">{{ $t('members.list.search.label') }}</label>
@@ -311,7 +289,6 @@ import { mdiCheck, mdiChevronDown, mdiSort } from '@mdi/js';
 import { Head } from '@unhead/vue/components';
 import { useDebounceFn } from '@vueuse/core';
 import dayjs from 'dayjs';
-import { isNil } from 'lodash';
 import { computed, nextTick, reactive, ref, toRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { parseAsInteger, parseAsString, useQueryStates } from 'vue-qs';
@@ -322,6 +299,7 @@ interface Tab {
   hash: string;
   filter?: (m: MemberListItem) => boolean;
   count?: number;
+  loading?: boolean;
 }
 
 interface ListSorter {
@@ -457,6 +435,7 @@ const ALL_TABS = computed<Tab[]>(() => [
     hash: 'voting',
     filter: (member: MemberListItem) =>
       votingMembers.value?.some(({ email }) => member.email === email) || false,
+    loading: isPendingVotingMembers.value,
     count: isPendingVotingMembers.value
       ? undefined
       : filteredList.value.filter(
