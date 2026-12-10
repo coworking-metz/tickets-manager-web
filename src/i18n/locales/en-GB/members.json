@@ -294,6 +294,25 @@
   },
   "list": {
     "empty": {
+      "onboardings": {
+        "all": {
+          "description": "Recorded visits will show up here.",
+          "title": "No visits"
+        },
+        "converted": {
+          "description": "People who visited and have since ordered will show up here.",
+          "title": "No converted visits"
+        },
+        "notConverted": {
+          "description": "People who visited without ordering will show up here.",
+          "title": "No unconverted visits"
+        },
+        "search": "No visit matches the search",
+        "upcoming": {
+          "description": "Upcoming visits will show up here.",
+          "title": "No upcoming visits"
+        }
+      },
       "title": "It's empty around here"
     },
     "head": {
@@ -318,6 +337,24 @@
     "onFetchVotingMembers": {
       "fail": "Unable to fetch voting members list"
     },
+    "onboarding": {
+      "label": "Visit on {date}"
+    },
+    "onboardingOrderCount": "No order since | {count} order since | {count} orders since",
+    "onboardingState": {
+      "done": "Done",
+      "notDone": "Not done",
+      "origin": {
+        "declared": "Declared done",
+        "ordered": "Has ordered since"
+      }
+    },
+    "onboardingTabs": {
+      "all": "All",
+      "converted": "Converted",
+      "notConverted": "Not converted",
+      "upcoming": "Upcoming"
+    },
     "search": {
       "label": "Search for a member",
       "placeholder": "@:members.list.search.label"
@@ -335,6 +372,7 @@
       "all": "All",
       "attending": "Attending",
       "nonCompliant": "Non compliant",
+      "onboardings": "Visits",
       "voting": "Voting"
     },
     "title": "Members"

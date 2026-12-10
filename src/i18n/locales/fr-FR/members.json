@@ -294,6 +294,25 @@
   },
   "list": {
     "empty": {
+      "onboardings": {
+        "all": {
+          "description": "Les visites enregistrées apparaîtront ici.",
+          "title": "Aucune visite"
+        },
+        "converted": {
+          "description": "Les personnes venues en visite qui ont ensuite commandé apparaîtront ici.",
+          "title": "Aucune visite convertie"
+        },
+        "notConverted": {
+          "description": "Les personnes venues en visite sans avoir commandé apparaîtront ici.",
+          "title": "Aucune visite non convertie"
+        },
+        "search": "Aucune visite ne correspond à la recherche",
+        "upcoming": {
+          "description": "Les prochaines visites apparaîtront ici.",
+          "title": "Aucune visite à venir"
+        }
+      },
       "title": "C'est vide par ici"
     },
     "head": {
@@ -318,6 +337,24 @@
     "onFetchVotingMembers": {
       "fail": "Impossible de récupérer la liste des membres électeurs"
     },
+    "onboarding": {
+      "label": "Visite le {date}"
+    },
+    "onboardingOrderCount": "Aucune commande depuis | {count} commande depuis | {count} commandes depuis",
+    "onboardingState": {
+      "done": "Effectuée",
+      "notDone": "Non effectuée",
+      "origin": {
+        "declared": "Déclarée effectuée",
+        "ordered": "A commandé depuis"
+      }
+    },
+    "onboardingTabs": {
+      "all": "Toutes",
+      "converted": "Converties",
+      "notConverted": "Non converties",
+      "upcoming": "À venir"
+    },
     "search": {
       "label": "Rechercher un membre",
       "placeholder": "@:members.list.search.label"
@@ -335,6 +372,7 @@
       "all": "Tous",
       "attending": "Présent⸱e | Présent⸱e⸱s",
       "nonCompliant": "Irrégularité | Irrégularités",
+      "onboardings": "Visite | Visites",
       "voting": "Électeur⸱rice | Électeur⸱rice⸱s"
     },
     "title": "Membres"

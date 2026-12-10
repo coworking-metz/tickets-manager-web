@@ -56,6 +56,16 @@ export interface MemberListItem {
   location?: MemberLocation;
   hasActiveSubscription: boolean;
   activeSubscriptions: Subscription[];
+  // ISO 8601 instant of the onboarding booked on the form (e.g. "2026-12-15T09:00:00.000Z")
+  onboardingAt?: string | null;
+  // The onboarding was confirmed as carried out (an order since the onboarding implies it as well)
+  onboardingDone?: boolean;
+  // At least one purchase (ticket, subscription or membership), before or after the onboarding.
+  // `null` only without `onboardingAt`; always a boolean once an onboarding is set.
+  hasPurchases?: boolean | null;
+  // Number of distinct orders placed since the day of the onboarding (included, Paris time):
+  // `null` without an onboarding, `0` when nothing was ordered since
+  onboardingOrderCount?: number | null;
 }
 
 export interface Member extends MemberListItem {

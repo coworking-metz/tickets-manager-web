@@ -40,7 +40,7 @@
           replace
           :to="{
             ...route,
-            query: { ...route.query, slice: undefined },
+            query: { ...route.query, slice: undefined, onboarding: undefined },
             hash: listTab.hash ? `#${listTab.hash}` : '',
           }">
           {{
@@ -78,7 +78,7 @@
           :placeholder="$t('members.list.search.placeholder')"
           type="search">
           <template #after>
-            <Menu as="div" class="relative -ml-px block">
+            <Menu v-if="!isOnboardingsTab" as="div" class="relative -ml-px block">
               <MenuButton
                 class="relative -ml-px inline-flex h-full items-center rounded-r-md border border-gray-300 bg-gray-50 px-4 py-2 font-medium text-gray-700 hover:bg-gray-100 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none sm:text-sm dark:border-neutral-600 dark:bg-zinc-800 dark:text-gray-300 dark:hover:bg-zinc-700/50 dark:active:bg-zinc-700/80">
                 <AppIcon class="size-5 shrink-0 text-gray-400" :icon="mdiSort" />
@@ -137,6 +137,26 @@
       </div>
     </section>
 
+    <AppTabs
+      v-if="isOnboardingsTab"
+      :label="$t('members.list.tabs.onboardings', 2)"
+      :selected="selectedOnboardingTab.key"
+      :tabs="
+        onboardingTabs.map(({ key, label, count }) => ({
+          key,
+          label: $t(`members.list.onboardingTabs.${label}`),
+          count,
+          to: {
+            ...route,
+            query: {
+              ...route.query,
+              slice: undefined,
+              onboarding: key === DEFAULT_ONBOARDING_TAB ? undefined : key,
+            },
+          },
+        }))
+      " />
+
     <section class="flex flex-col-reverse items-stretch gap-3 md:flex-row">
       <div
         class="relative flex grow flex-col border-t border-gray-200 sm:rounded-t-md dark:border-stone-700">
@@ -160,7 +180,12 @@
           <EmptyState
             v-else-if="!slicedList.length"
             class="m-auto pt-6 pb-24"
-            :title="$t('members.list.empty.title')" />
+            :description="
+              isOnboardingsTab && !queryState.search
+                ? $t(`members.list.empty.onboardings.${selectedOnboardingTab.label}.description`)
+                : undefined
+            "
+            :title="emptyTitle" />
           <template v-else>
             <li v-for="member in slicedList" :key="`member-${member._id}`">
               <RouterLink
@@ -169,7 +194,7 @@
                   name: ROUTE_NAMES.MEMBERS.DETAIL.INDEX,
                   params: { memberId: member._id },
                 }">
-                <MembersListCard :member="member" />
+                <MembersListCard :member="member" :show-onboarding="isOnboardingsTab" />
               </RouterLink>
             </li>
           </template>
@@ -255,8 +280,15 @@
 
 <script setup lang="ts">
 import MembersListCard from './MembersListCard.vue';
+import { isRegularMember } from './memberOnboardings';
+import {
+  DEFAULT_ONBOARDING_TAB,
+  useLegacyProspectsRedirect,
+  useMemberOnboardingTabs,
+} from './useMemberOnboardingTabs';
 import AnimatedNumber from '@/components/AnimatedNumber.vue';
 import AppIcon from '@/components/AppIcon.vue';
+import AppTabs from '@/components/AppTabs.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import ErrorBadge from '@/components/ErrorBadge.vue';
 import LoadingProgressBar from '@/components/LoadingProgressBar.vue';
@@ -336,6 +368,7 @@ const queryState = useQueryStates({
   search: parseAsString.withDefault(''),
   sort: parseAsString.withDefault('lastSeen'),
   slice: parseAsInteger.withDefault(SLICE_STEP),
+  onboarding: parseAsString.withDefault(DEFAULT_ONBOARDING_TAB),
 });
 
 const route = useRoute();
@@ -370,7 +403,8 @@ const {
   })),
 );
 
-const filteredList = computed(() => {
+// Everyone matching the search, people with an onboarding and no order included (their tab needs them)
+const searchedList = computed(() => {
   return (members.value || [])
     .filter((member) =>
       searchIn(
@@ -396,6 +430,12 @@ const filteredList = computed(() => {
     )
     .sort(ALL_LIST_SORTERS.value.find((s) => s.key === queryState.sort)?.sort);
 });
+
+// Regular members only: people who never ordered would skew the counts and the totals
+const filteredList = computed(() => searchedList.value.filter(isRegularMember));
+
+const { onboardingTabs, selectedOnboardingTab, onboardingList, upcomingCount } =
+  useMemberOnboardingTabs(searchedList, toRef(queryState, 'onboarding'));
 
 const ALL_TABS = computed<Tab[]>(() => [
   {
@@ -423,13 +463,36 @@ const ALL_TABS = computed<Tab[]>(() => [
           (member) => votingMembers.value?.some(({ email }) => member.email === email) || false,
         ).length,
   },
+  {
+    key: 'onboardings',
+    hash: 'onboarding',
+    count: upcomingCount.value,
+  },
 ]);
 
 const selectedTab = computed(() => ALL_TABS.value.find((t) => t.hash === props.tab));
 
+// People with an onboarding and no order are kept out of the other tabs, and the onboardings tab has its own
+// order: it ignores the user's sort choice
+const isOnboardingsTab = computed(() => selectedTab.value?.key === 'onboardings');
+
 const tabFilteredList = computed(() =>
-  filteredList.value.filter(selectedTab.value?.filter ?? (() => true)),
+  isOnboardingsTab.value
+    ? onboardingList.value
+    : filteredList.value.filter(selectedTab.value?.filter ?? (() => true)),
 );
+
+const emptyTitle = computed(() =>
+  isOnboardingsTab.value
+    ? i18n.t(
+        queryState.search
+          ? 'members.list.empty.onboardings.search'
+          : `members.list.empty.onboardings.${selectedOnboardingTab.value.label}.title`,
+      )
+    : i18n.t('members.list.empty.title'),
+);
+
+useLegacyProspectsRedirect(toRef(props, 'tab'));
 
 const totalDebt = computed(() =>
   filteredList.value.reduce(
