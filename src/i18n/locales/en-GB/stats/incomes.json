@@ -169,7 +169,8 @@
     "byPrice": {
       "label": "No {price} ticket | {count} {price} ticket | {count} {price} tickets"
     },
-    "label": "No ticket | {count} ticket | {count} tickets"
+    "label": "No ticket | {count} ticket | {count} tickets",
+    "nomad": "of which {count} nomad day | of which {count} nomad days"
   },
   "title": "Revenue",
   "weekly": {

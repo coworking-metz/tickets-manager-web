@@ -4,6 +4,11 @@
     :description="$t('members.detail.profile.description')"
     :title="$t('members.detail.profile.title')">
     <MemberOnboardingPanel v-if="isOnboardingEditable" class="mb-3" :member-id="memberId" />
+    <MemberNomadPanel
+      v-if="member?.nomadDays?.length"
+      class="mb-3"
+      :days="member.nomadDays"
+      :is-nomad="Boolean(member.isNomad)" />
     <MemberProfilePanel :member-id="memberId" />
     <MemberDevicesPanel class="mt-3" :member-id="memberId" />
     <MemberCapabilitesPanel class="mt-3" :member-id="memberId" />
@@ -153,6 +158,7 @@
 import MemberCapabilitesPanel from './MemberCapabilitesPanel.vue';
 import MemberDevicesPanel from './MemberDevicesPanel.vue';
 import MemberImpersonationPanel from './MemberImpersonationPanel.vue';
+import MemberNomadPanel from './MemberNomadPanel.vue';
 import MemberOnboardingPanel from './MemberOnboardingPanel.vue';
 import MemberProfilePanel from './MemberProfilePanel.vue';
 import MemberWordpressPanel from './MemberWordpressPanel.vue';

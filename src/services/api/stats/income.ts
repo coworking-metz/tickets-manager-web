@@ -49,7 +49,11 @@ export type IncomePeriod<Frequency> = {
     charges: number; // regular expenses in euro
     chargesBreakdown: ChargeBreakdown[];
     income: number; // total income in euro
-    tickets: StatsIncome['tickets'] & { byPrice: PriceBreakdown[] };
+    // `nomad`: the part of the tickets sold as "journée nomade" (also counted in the totals and `byPrice`)
+    tickets: StatsIncome['tickets'] & {
+      byPrice: PriceBreakdown[];
+      nomad?: { count: number; amount: number };
+    };
     subscriptions: StatsIncome['subscriptions'] & { byPrice: PriceBreakdown[] };
     memberships: StatsIncome['memberships'];
     members: MemberListItemWithIncome[];

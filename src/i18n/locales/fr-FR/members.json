@@ -330,6 +330,25 @@
   },
   "list": {
     "empty": {
+      "nomads": {
+        "all": {
+          "description": "Les journées nomade achetées apparaîtront ici.",
+          "title": "Aucune journée nomade"
+        },
+        "past": {
+          "description": "Les personnes dont toutes les journées nomade sont passées apparaîtront ici.",
+          "title": "Aucune journée nomade passée"
+        },
+        "search": "Aucun⸱e nomade ne correspond à la recherche",
+        "today": {
+          "description": "Les personnes qui ont une journée nomade aujourd'hui apparaîtront ici.",
+          "title": "Aucun⸱e nomade aujourd'hui"
+        },
+        "upcoming": {
+          "description": "Les personnes avec une journée nomade à venir apparaîtront ici.",
+          "title": "Aucune journée nomade à venir"
+        }
+      },
       "onboardings": {
         "all": {
           "description": "Les visites enregistrées apparaîtront ici.",
@@ -353,6 +372,15 @@
     },
     "head": {
       "title": "@:members.list.title"
+    },
+    "nomad": {
+      "label": "Journée nomade | Journées nomade"
+    },
+    "nomadTabs": {
+      "all": "Toutes",
+      "past": "Passées",
+      "today": "Aujourd'hui",
+      "upcoming": "À venir"
     },
     "nonCompliant": {
       "missingMemberships": {
@@ -407,11 +435,21 @@
     "tabs": {
       "all": "Tous",
       "attending": "Présent⸱e | Présent⸱e⸱s",
+      "nomads": "Nomade | Nomades",
       "nonCompliant": "Irrégularité | Irrégularités",
       "onboardings": "Visite | Visites",
       "voting": "Électeur⸱rice | Électeur⸱rice⸱s"
     },
     "title": "Membres"
+  },
+  "nomad": {
+    "beneficiary": "pour {name}",
+    "description": "Les journées nomade achetées par cette personne, avec la date prévue et, quand ce n'est pas elle qui vient, le nom de la personne invitée. Un ticket nomade est consommé le jour prévu.",
+    "status": {
+      "mixed": "A aussi acheté autre chose que des journées nomade : coworker·euse régulier·ère.",
+      "nomad": "A acheté uniquement des journées nomade : ce n'est pas un·e coworker·euse régulier·ère."
+    },
+    "title": "Journées nomade"
   },
   "onFetchAll": {
     "fail": "Impossible de récupérer la liste des membres"

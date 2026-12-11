@@ -35,6 +35,14 @@ export interface Device {
   macAddress: string;
 }
 
+/** A day of a "journée nomade" ticket: the date, and who comes when it is not the buyer. */
+export interface NomadDay {
+  // `YYYY-MM-DD`
+  date: string;
+  beneficiary: string | null;
+  orderReference?: string;
+}
+
 export interface MemberListItem {
   _id: string;
   firstName?: string;
@@ -66,6 +74,10 @@ export interface MemberListItem {
   // Number of distinct orders placed since the day of the onboarding (included, Paris time):
   // `null` without an onboarding, `0` when nothing was ordered since
   onboardingOrderCount?: number | null;
+  // Bought nomad tickets and nothing else (WordPress decides what a nomad ticket is)
+  isNomad?: boolean;
+  // Every nomad day of the member, oldest first (also for someone who is not nomad anymore)
+  nomadDays?: NomadDay[];
 }
 
 export interface Member extends MemberListItem {

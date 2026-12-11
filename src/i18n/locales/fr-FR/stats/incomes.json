@@ -169,7 +169,8 @@
     "byPrice": {
       "label": "Aucun ticket à {price} | {count} ticket à {price} | {count} tickets à {price}"
     },
-    "label": "Aucun ticket | {count} ticket | {count} tickets"
+    "label": "Aucun ticket | {count} ticket | {count} tickets",
+    "nomad": "dont {count} journée nomade | dont {count} journées nomade"
   },
   "title": "Revenus",
   "weekly": {

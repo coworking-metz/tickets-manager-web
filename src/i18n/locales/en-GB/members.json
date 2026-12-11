@@ -330,6 +330,25 @@
   },
   "list": {
     "empty": {
+      "nomads": {
+        "all": {
+          "description": "The nomad days bought will show up here.",
+          "title": "No nomad day"
+        },
+        "past": {
+          "description": "People whose nomad days are all over will show up here.",
+          "title": "No past nomad day"
+        },
+        "search": "No nomad matches the search",
+        "today": {
+          "description": "People with a nomad day today will show up here.",
+          "title": "No nomad today"
+        },
+        "upcoming": {
+          "description": "People with an upcoming nomad day will show up here.",
+          "title": "No upcoming nomad day"
+        }
+      },
       "onboardings": {
         "all": {
           "description": "Recorded visits will show up here.",
@@ -353,6 +372,15 @@
     },
     "head": {
       "title": "@:members.list.title"
+    },
+    "nomad": {
+      "label": "Nomad day | Nomad days"
+    },
+    "nomadTabs": {
+      "all": "All",
+      "past": "Past",
+      "today": "Today",
+      "upcoming": "Upcoming"
     },
     "nonCompliant": {
       "missingMemberships": {
@@ -407,11 +435,21 @@
     "tabs": {
       "all": "All",
       "attending": "Attending",
+      "nomads": "Nomad | Nomads",
       "nonCompliant": "Non compliant",
       "onboardings": "Visits",
       "voting": "Voting"
     },
     "title": "Members"
+  },
+  "nomad": {
+    "beneficiary": "for {name}",
+    "description": "The nomad days bought by this person, with the planned date and, when somebody else comes, the name of the guest. A nomad ticket is used on its planned day.",
+    "status": {
+      "mixed": "Also bought something else than nomad days: regular coworker.",
+      "nomad": "Bought nomad days only: not a regular coworker."
+    },
+    "title": "Nomad days"
   },
   "onFetchAll": {
     "fail": "Unable to fetch members list"

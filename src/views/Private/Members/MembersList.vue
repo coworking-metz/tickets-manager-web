@@ -36,7 +36,7 @@
             loading,
             to: {
               ...route,
-              query: { ...route.query, slice: undefined, onboarding: undefined },
+              query: { ...route.query, slice: undefined, onboarding: undefined, nomad: undefined },
               hash: hash ? `#${hash}` : '',
             },
           }))
@@ -56,7 +56,7 @@
           :placeholder="$t('members.list.search.placeholder')"
           type="search">
           <template #after>
-            <Menu v-if="!isOnboardingsTab" as="div" class="relative -ml-px block">
+            <Menu v-if="!hasOwnOrder" as="div" class="relative -ml-px block">
               <MenuButton
                 class="relative -ml-px inline-flex h-full items-center rounded-r-md border border-gray-300 bg-gray-50 px-4 py-2 font-medium text-gray-700 hover:bg-gray-100 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none sm:text-sm dark:border-neutral-600 dark:bg-zinc-800 dark:text-gray-300 dark:hover:bg-zinc-700/50 dark:active:bg-zinc-700/80">
                 <AppIcon class="size-5 shrink-0 text-gray-400" :icon="mdiSort" />
@@ -116,20 +116,20 @@
     </section>
 
     <AppTabs
-      v-if="isOnboardingsTab"
-      :label="$t('members.list.tabs.onboardings', 2)"
-      :selected="selectedOnboardingTab.key"
+      v-if="subTabsConfig"
+      :label="subTabsConfig.label"
+      :selected="subTabsConfig.selected"
       :tabs="
-        onboardingTabs.map(({ key, label, count }) => ({
+        subTabsConfig.tabs.map(({ key, label, count }) => ({
           key,
-          label: $t(`members.list.onboardingTabs.${label}`),
+          label: $t(`${subTabsConfig!.labelsPath}.${label}`),
           count,
           to: {
             ...route,
             query: {
               ...route.query,
               slice: undefined,
-              onboarding: key === DEFAULT_ONBOARDING_TAB ? undefined : key,
+              [subTabsConfig!.queryKey]: key === subTabsConfig!.defaultKey ? undefined : key,
             },
           },
         }))
@@ -159,8 +159,8 @@
             v-else-if="!slicedList.length"
             class="m-auto pt-6 pb-24"
             :description="
-              isOnboardingsTab && !queryState.search
-                ? $t(`members.list.empty.onboardings.${selectedOnboardingTab.label}.description`)
+              subTabsConfig && !queryState.search
+                ? $t(`${subTabsConfig.emptyPath}.${subTabsConfig.selectedLabel}.description`)
                 : undefined
             "
             :title="emptyTitle" />
@@ -172,7 +172,10 @@
                   name: ROUTE_NAMES.MEMBERS.DETAIL.INDEX,
                   params: { memberId: member._id },
                 }">
-                <MembersListCard :member="member" :show-onboarding="isOnboardingsTab" />
+                <MembersListCard
+                  :member="member"
+                  :show-nomad="isNomadsTab"
+                  :show-onboarding="isOnboardingsTab" />
               </RouterLink>
             </li>
           </template>
@@ -259,6 +262,7 @@
 <script setup lang="ts">
 import MembersListCard from './MembersListCard.vue';
 import { isRegularMember } from './memberOnboardings';
+import { DEFAULT_NOMAD_TAB, useMemberNomadTabs } from './useMemberNomadTabs';
 import {
   DEFAULT_ONBOARDING_TAB,
   useLegacyProspectsRedirect,
@@ -347,6 +351,7 @@ const queryState = useQueryStates({
   sort: parseAsString.withDefault('lastSeen'),
   slice: parseAsInteger.withDefault(SLICE_STEP),
   onboarding: parseAsString.withDefault(DEFAULT_ONBOARDING_TAB),
+  nomad: parseAsString.withDefault(DEFAULT_NOMAD_TAB),
 });
 
 const route = useRoute();
@@ -415,6 +420,12 @@ const filteredList = computed(() => searchedList.value.filter(isRegularMember));
 const { onboardingTabs, selectedOnboardingTab, onboardingList, upcomingCount } =
   useMemberOnboardingTabs(searchedList, toRef(queryState, 'onboarding'));
 
+// Nomads are people too: the tab lists everyone who bought a nomad ticket, mixed profiles included
+const { nomadTabs, selectedNomadTab, nomadList, expectedCount } = useMemberNomadTabs(
+  searchedList,
+  toRef(queryState, 'nomad'),
+);
+
 const ALL_TABS = computed<Tab[]>(() => [
   {
     key: 'all',
@@ -447,26 +458,65 @@ const ALL_TABS = computed<Tab[]>(() => [
     hash: 'onboarding',
     count: upcomingCount.value,
   },
+  {
+    key: 'nomads',
+    hash: 'nomads',
+    count: expectedCount.value,
+  },
 ]);
 
 const selectedTab = computed(() => ALL_TABS.value.find((t) => t.hash === props.tab));
 
-// People with an onboarding and no order are kept out of the other tabs, and the onboardings tab has its own
-// order: it ignores the user's sort choice
+// The onboardings and nomads tabs have their own order: they ignore the user's sort choice
 const isOnboardingsTab = computed(() => selectedTab.value?.key === 'onboardings');
+const isNomadsTab = computed(() => selectedTab.value?.key === 'nomads');
+const hasOwnOrder = computed(() => isOnboardingsTab.value || isNomadsTab.value);
 
-const tabFilteredList = computed(() =>
-  isOnboardingsTab.value
-    ? onboardingList.value
-    : filteredList.value.filter(selectedTab.value?.filter ?? (() => true)),
-);
+// What the tabs with sub-tabs have in common, for the sub-tabs row and the empty states
+const subTabsConfig = computed(() => {
+  if (isOnboardingsTab.value) {
+    return {
+      label: i18n.t('members.list.tabs.onboardings', 2),
+      labelsPath: 'members.list.onboardingTabs',
+      emptyPath: 'members.list.empty.onboardings',
+      queryKey: 'onboarding',
+      defaultKey: DEFAULT_ONBOARDING_TAB,
+      tabs: onboardingTabs.value,
+      selected: selectedOnboardingTab.value.key,
+      selectedLabel: selectedOnboardingTab.value.label,
+    };
+  }
+  if (isNomadsTab.value) {
+    return {
+      label: i18n.t('members.list.tabs.nomads', 2),
+      labelsPath: 'members.list.nomadTabs',
+      emptyPath: 'members.list.empty.nomads',
+      queryKey: 'nomad',
+      defaultKey: DEFAULT_NOMAD_TAB,
+      tabs: nomadTabs.value,
+      selected: selectedNomadTab.value.key,
+      selectedLabel: selectedNomadTab.value.label,
+    };
+  }
+  return null;
+});
+
+const tabFilteredList = computed(() => {
+  if (isOnboardingsTab.value) {
+    return onboardingList.value;
+  }
+  if (isNomadsTab.value) {
+    return nomadList.value;
+  }
+  return filteredList.value.filter(selectedTab.value?.filter ?? (() => true));
+});
 
 const emptyTitle = computed(() =>
-  isOnboardingsTab.value
+  subTabsConfig.value
     ? i18n.t(
         queryState.search
-          ? 'members.list.empty.onboardings.search'
-          : `members.list.empty.onboardings.${selectedOnboardingTab.value.label}.title`,
+          ? `${subTabsConfig.value.emptyPath}.search`
+          : `${subTabsConfig.value.emptyPath}.${subTabsConfig.value.selectedLabel}.title`,
       )
     : i18n.t('members.list.empty.title'),
 );

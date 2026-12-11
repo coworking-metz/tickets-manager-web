@@ -106,6 +106,23 @@
               </dd>
             </div>
             <div
+              v-if="selectedIncome.data.tickets.nomad?.count"
+              class="flex flex-row items-start justify-between pl-4">
+              <dt class="text-sm font-normal text-gray-500 dark:text-gray-400">
+                <i18n-t
+                  keypath="stats.incomes.tickets.nomad"
+                  :plural="selectedIncome.data.tickets.nomad.count"
+                  scope="global">
+                  <template #count>
+                    {{ fractionNumber(selectedIncome.data.tickets.nomad.count) }}
+                  </template>
+                </i18n-t>
+              </dt>
+              <dd class="font-mono text-sm text-gray-500 dark:text-gray-400">
+                {{ formatAmount(selectedIncome.data.tickets.nomad.amount) }}
+              </dd>
+            </div>
+            <div
               v-for="entry in selectedIncome.data.tickets.byPrice.length > 1
                 ? selectedIncome.data.tickets.byPrice
                 : []"
@@ -555,6 +572,10 @@ const addAdditionalDataToPeriodIncome = (
   tickets: {
     ...addIncomeBreakdowns(income, additionalData).tickets,
     byPrice: mergePriceBreakdown(income.tickets.byPrice, additionalData.tickets.byPrice),
+    nomad: {
+      count: (income.tickets.nomad?.count ?? 0) + (additionalData.tickets.nomad?.count ?? 0),
+      amount: (income.tickets.nomad?.amount ?? 0) + (additionalData.tickets.nomad?.amount ?? 0),
+    },
   },
   subscriptions: {
     ...addIncomeBreakdowns(income, additionalData).subscriptions,
@@ -578,7 +599,7 @@ const selectedIncome = computed(() => {
       income: 0,
       charges: 0,
       chargesBreakdown: [],
-      tickets: { count: 0, amount: 0, byPrice: [] },
+      tickets: { count: 0, amount: 0, byPrice: [], nomad: { count: 0, amount: 0 } },
       subscriptions: { count: 0, amount: 0, byPrice: [] },
       memberships: { count: 0, amount: 0 },
     };

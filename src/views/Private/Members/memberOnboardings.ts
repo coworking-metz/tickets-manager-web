@@ -4,14 +4,15 @@ import type { MemberListItem } from '@/services/api/members';
 export type OnboardingKind = 'upcoming' | 'converted' | 'notConverted';
 
 /**
- * A regular member is someone without an onboarding, or who has purchased something.
- * People with an onboarding and no purchase (upcoming visitors, prospects) are not regular members.
+ * A regular member is neither a nomad (bought nomad tickets and nothing else), nor someone with an onboarding
+ * and no purchase (upcoming visitors, prospects): without an onboarding, or having purchased something.
  */
 export const isRegularMember = ({
   onboardingAt,
   hasPurchases,
-}: Pick<MemberListItem, 'onboardingAt' | 'hasPurchases'>): boolean =>
-  !onboardingAt || Boolean(hasPurchases);
+  isNomad,
+}: Pick<MemberListItem, 'onboardingAt' | 'hasPurchases' | 'isNomad'>): boolean =>
+  !isNomad && (!onboardingAt || Boolean(hasPurchases));
 
 /**
  * Classifies the onboarding of a member, comparing days in Paris time (today is upcoming).

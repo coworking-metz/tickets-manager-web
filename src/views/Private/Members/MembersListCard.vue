@@ -62,7 +62,15 @@
           </template>
         </div>
         <div
-          v-if="member?.onboardingAt && (showOnboarding || !isRegularMember(member))"
+          v-if="showNomad && member?.nomadDays?.length"
+          class="flex min-w-48 shrink flex-col gap-1 sm:items-end">
+          <p class="text-gray-500 sm:text-sm dark:text-gray-400">
+            {{ $t('members.list.nomad.label', member.nomadDays.length) }}
+          </p>
+          <NomadDays class="sm:justify-end" :days="member.nomadDays" />
+        </div>
+        <div
+          v-else-if="member?.onboardingAt && (showOnboarding || !isRegularMember(member))"
           class="flex min-w-48 shrink flex-col gap-1 sm:items-end">
           <i18n-t
             class="flex flex-col text-gray-500 sm:items-end sm:text-sm dark:text-gray-400"
@@ -130,6 +138,7 @@
 
 <script setup lang="ts">
 import MembersThumbnail from './MembersThumbnail.vue';
+import NomadDays from './NomadDays.vue';
 import OnboardingStateBadge from './OnboardingStateBadge.vue';
 import { getOnboardingKind, isRegularMember } from './memberOnboardings';
 import AppIcon from '@/components/AppIcon.vue';
@@ -156,6 +165,11 @@ const props = defineProps({
   },
   // Shows the onboarding date even for someone who has since ordered (onboardings tab)
   showOnboarding: {
+    type: Boolean,
+    default: false,
+  },
+  // Shows the nomad days instead of the presence (nomads tab)
+  showNomad: {
     type: Boolean,
     default: false,
   },
