@@ -141,15 +141,15 @@
             <!-- Attendance is not broken down by price -->
             <template
               v-if="
-                !getPrices('subscriptions')?.length && member.usage.subscriptions.attending.count
+                !getPrices('subscriptions')?.length && member.usage.subscriptions.attendance.count
               ">
               <br />
               <i18n-t
                 keypath="stats.usage.subscriptions.attending"
-                :plural="member.usage.subscriptions.attending.count"
+                :plural="member.usage.subscriptions.attendance.count"
                 scope="global">
                 <template #count>
-                  {{ fractionNumber(member.usage.subscriptions.attending.count) }}
+                  {{ fractionNumber(member.usage.subscriptions.attendance.count) }}
                 </template>
               </i18n-t>
             </template>

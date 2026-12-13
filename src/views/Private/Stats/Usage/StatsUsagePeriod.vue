@@ -394,11 +394,11 @@ const options = computed<ComposeOption<GridComponentOption | TooltipComponentOpt
               { count: subscriptions.count },
               subscriptions.count,
             ),
-            ...(subscriptions.attending.count && {
+            ...(subscriptions.attendance.count && {
               sublabel: i18n.t(
                 'stats.usage.subscriptions.attending',
-                { count: subscriptions.attending.count },
-                subscriptions.attending.count,
+                { count: subscriptions.attendance.count },
+                subscriptions.attendance.count,
               ),
             }),
             amount: fractionAmount(subscriptions.amount),
