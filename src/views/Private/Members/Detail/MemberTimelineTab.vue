@@ -30,6 +30,7 @@
           "
           :activity="activity"
           class="overflow-x-scroll pl-2 max-sm:pr-2"
+          :nomad-days="member?.nomadDays ?? []"
           :selected-date="selectedActivityDate" />
       </div>
 
@@ -208,19 +209,19 @@ const {
   })),
 );
 
-const firstActivityDate = computed(() => {
-  if (activity.value?.length) {
-    return dayjs(Math.min(...activity.value.map(({ date }) => dayjs(date).valueOf())));
-  }
-  return null;
-});
+// Attendance and nomad days: the "all time" range has to hold both
+const timelineDates = computed(() => [
+  ...(activity.value ?? []).map(({ date }) => dayjs(date).valueOf()),
+  ...(member.value?.nomadDays ?? []).map(({ date }) => dayjs(date).valueOf()),
+]);
 
-const lastActivityDate = computed(() => {
-  if (activity.value?.length) {
-    return dayjs(Math.max(...activity.value.map(({ date }) => dayjs(date).valueOf())));
-  }
-  return null;
-});
+const firstActivityDate = computed(() =>
+  timelineDates.value.length ? dayjs(Math.min(...timelineDates.value)) : null,
+);
+
+const lastActivityDate = computed(() =>
+  timelineDates.value.length ? dayjs(Math.max(...timelineDates.value)) : null,
+);
 
 watch(
   () => props.memberId,

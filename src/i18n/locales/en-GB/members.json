@@ -4,6 +4,8 @@
       "add": "Add attendance",
       "description": "Attendance is automatically recorded when the member connects to the coworking's Wi-Fi network.",
       "graph": {
+        "nomad": "{date}\nNomad day",
+        "nomadFor": "{date}\nNomad day for {name}",
         "tooltip": "{date}\n{amount}{suffix}",
         "value": {
           "FULL": "full day",

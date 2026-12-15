@@ -4,6 +4,8 @@
       "add": "Ajouter une présence",
       "description": "Les présences sont enregistrées automatiquement lorsque le membre se connecte au réseau Wi-Fi du coworking.",
       "graph": {
+        "nomad": "{date}\nJournée nomade",
+        "nomadFor": "{date}\nJournée nomade pour {name}",
         "tooltip": "{date}\n{amount}{suffix}",
         "value": {
           "FULL": "journée complète",

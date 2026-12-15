@@ -4,7 +4,7 @@
       :option="options"
       :style="{
         height: '172px',
-        width: `${20 * ceil(dayjs(props.endDate).diff(props.startDate, 'week', true)) + 96}px`,
+        width: `${20 * ceil(dayjs(rangeEnd).diff(props.startDate, 'week', true)) + 96}px`,
       }"
       @click="onSelect" />
     <slot />
@@ -13,7 +13,7 @@
 
 <script setup lang="ts">
 import { ROUTE_NAMES } from '@/router/names';
-import { AttendanceWithCoverage } from '@/services/api/members';
+import { AttendanceWithCoverage, NomadDay } from '@/services/api/members';
 import { useTheme } from '@/services/theme';
 import { theme } from '@/styles/colors';
 import { useStatsColors } from '@/views/Private/Stats/statsColors';
@@ -60,6 +60,35 @@ const props = defineProps({
     type: String as PropType<string | null>,
     default: null,
   },
+  // Nomad days of the member: drawn as their own color, unless the member came that day (attendance wins)
+  nomadDays: {
+    type: Array as PropType<NomadDay[]>,
+    default: () => [],
+  },
+});
+
+const DATE_FORMAT = 'YYYY-MM-DD';
+
+// Upcoming nomad days stay visible past today
+const rangeEnd = computed(() =>
+  props.nomadDays.reduce((end, { date }) => (date > end ? date : end), props.endDate),
+);
+
+const attendedDates = computed(
+  () => new Set(props.activity.map(({ date }) => dayjs(date).format(DATE_FORMAT))),
+);
+// One cell per date: several nomad days on the same date (guests) share it
+const visibleNomadDays = computed(() => {
+  const byDate = new Map<string, string[]>();
+  props.nomadDays
+    .filter(
+      ({ date }) =>
+        !attendedDates.value.has(date) && date >= props.startDate && date <= rangeEnd.value,
+    )
+    .forEach(({ date, beneficiary }) =>
+      byDate.set(date, [...(byDate.get(date) ?? []), ...(beneficiary ? [beneficiary] : [])]),
+    );
+  return [...byDate.entries()].map(([date, beneficiaries]) => ({ date, beneficiaries }));
 });
 
 const { width } = useWindowSize();
@@ -111,7 +140,19 @@ const options = computed<
     className:
       'p-0! border-0! rounded-xl! overflow-hidden! text-gray-700! dark:text-gray-300! bg-white! dark:bg-neutral-800!',
     formatter: (params) => {
-      const attendance = (props.activity ?? [])[(params as { dataIndex: number }).dataIndex];
+      const { seriesIndex, dataIndex } = params as { seriesIndex: number; dataIndex: number };
+      if (seriesIndex === 1) {
+        const { date, beneficiaries } = visibleNomadDays.value[dataIndex];
+        return `
+        <div class="flex flex-col px-4 py-3 whitespace-pre-line">${i18n.t(
+          beneficiary
+            ? 'members.detail.attendance.graph.nomadFor'
+            : 'members.detail.attendance.graph.nomad',
+          { date: dayjs(date).format('ll'), name: beneficiary },
+        )}</div>
+      `;
+      }
+      const attendance = (props.activity ?? [])[dataIndex];
       return `
         <div class="flex flex-col px-4 py-3 whitespace-pre-line">${i18n.t(
           'members.detail.attendance.graph.tooltip',
@@ -157,7 +198,7 @@ const options = computed<
       nameMap: range(7).map((index) => capitalize(now.set('day', index).format('dd'))),
       color: currentTheme.value === 'light' ? theme.charlestonGreen : '#9ca3af',
     },
-    range: [props.endDate, props.startDate],
+    range: [rangeEnd.value, props.startDate],
     itemStyle: {
       borderWidth: 0.5,
       borderColor: currentTheme.value === 'light' ? '#e5e7eb' : '#9ca3af',
@@ -165,21 +206,37 @@ const options = computed<
     },
     yearLabel: { show: false },
   },
-  series: {
-    type: 'heatmap',
-    coordinateSystem: 'calendar',
-    data: props.activity.map((attendance) => {
-      return {
-        value: [dayjs(attendance.date).format('YYYY-MM-DD'), attendance.value],
+  series: [
+    {
+      type: 'heatmap',
+      coordinateSystem: 'calendar',
+      data: props.activity.map((attendance) => {
+        return {
+          value: [dayjs(attendance.date).format('YYYY-MM-DD'), attendance.value],
+          itemStyle: {
+            color: getAttendanceColor(attendance),
+          },
+        };
+      }),
+    },
+    {
+      type: 'heatmap',
+      coordinateSystem: 'calendar',
+      data: visibleNomadDays.value.map(({ date }) => ({
+        value: [date, 1],
         itemStyle: {
-          color: getAttendanceColor(attendance),
+          color: statsColors.value.nomadOrder,
         },
-      };
-    }),
-  },
+      })),
+    },
+  ],
 }));
 
-const onSelect = ({ data }: any) => {
+const onSelect = ({ data, seriesIndex }: any) => {
+  // a nomad day has no attendance to open
+  if (seriesIndex === 1) {
+    return;
+  }
   const [date] = data.value as [string];
   const selected = props.activity.find(
     (activity) => dayjs(activity.date).format('YYYY-MM-DD') === date,
