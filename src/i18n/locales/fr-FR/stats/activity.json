@@ -90,6 +90,7 @@
       "label": "En quelques chiffres"
     }
   },
+  "nomads": "Aucune journée nomade | {count} journée nomade | {count} journées nomade",
   "period": {
     "label": "Période",
     "placeholder": "Choissisez une période",

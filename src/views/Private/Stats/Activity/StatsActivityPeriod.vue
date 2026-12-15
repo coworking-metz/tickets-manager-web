@@ -19,6 +19,7 @@
       <StatsActivityPeriodGraph
         v-else
         :activities="dailyActivities"
+        :nomad-days="nomadDaysPerActivity"
         :options="options"
         @click="onSelectDate" />
     </section>
@@ -138,11 +139,13 @@ import ErrorState from '@/components/ErrorState.vue';
 import LoadingSpinner from '@/components/LoadingSpinner.vue';
 import { formatAmount, fractionPercentage } from '@/helpers/currency';
 import { DATE_FORMAT } from '@/helpers/dates';
+import { getParisDay } from '@/helpers/dates';
 import { ROUTE_NAMES } from '@/router/names';
 import { MAX_ATTENDANCE } from '@/services/api/attendance';
+import { getAllMembers } from '@/services/api/members';
 import { ActivityPeriod, getActivityPerPeriod } from '@/services/api/stats/activity';
 import { Frequency, getChildFrequency } from '@/services/api/stats/frequency';
-import { statsQueryKeys, useAppQuery } from '@/services/query';
+import { membersQueryKeys, statsQueryKeys, useAppQuery } from '@/services/query';
 import { useStatsColors } from '@/views/Private/Stats/statsColors';
 import { Head } from '@unhead/vue/components';
 import dayjs from 'dayjs';
@@ -206,6 +209,27 @@ const dailyActivities = computed(() => {
   return (activities.value ?? []).filter(({ date }) => props.weekDays.includes(dayjs(date).day()));
 });
 
+// Nomads have no attendance record: their booked days (already come or today) are counted apart.
+// Same query as the members list, so it is usually already in cache.
+const { data: members } = useAppQuery(
+  computed(() => ({
+    queryKey: membersQueryKeys.all(),
+    queryFn: () => getAllMembers(),
+  })),
+);
+
+const nomadDaysPerActivity = computed(() => {
+  const today = getParisDay();
+  const nomadDates = (members.value ?? [])
+    .flatMap(({ nomadDays }) => (nomadDays ?? []).map(({ date }) => date))
+    .filter((date) => date <= today);
+  return dailyActivities.value.map(({ date, type }) => {
+    const start = dayjs(date).startOf(type).format(DATE_FORMAT);
+    const end = dayjs(date).endOf(type).format(DATE_FORMAT);
+    return nomadDates.filter((nomadDate) => nomadDate >= start && nomadDate <= end).length;
+  });
+});
+
 const totalPeopleCount = computed(() =>
   dailyActivities.value
     .map(({ data }) => data.coworkersCount)
@@ -251,6 +275,8 @@ const options = computed<ComposeOption<GridComponentOption | TooltipComponentOpt
         data: { coworkersCount, newCoworkersCount, coworkedDaysAmount },
         date, // @ts-ignore
       } = dailyActivities.value[params[0].dataIndex];
+      // @ts-ignore
+      const nomadDaysCount = nomadDaysPerActivity.value[params[0].dataIndex] ?? 0;
       return `
         <dl class="flex flex-col min-w-48 items-end gap-1 p-4">
           <dt class="truncate font-medium text-gray-500 dark:text-gray-400 sm:text-sm">
@@ -299,6 +325,17 @@ const options = computed<ComposeOption<GridComponentOption | TooltipComponentOpt
               statsColors.value.activity
             };"></span>
           </p>
+
+          ${
+            nomadDaysCount
+              ? `<p class="flex flex-row gap-1 items-center text-base font-normal">
+            ${i18n.t('stats.activity.nomads', { count: nomadDaysCount }, nomadDaysCount)}
+            <span class="block h-3 w-3 rounded-full" style="background-color: ${
+              statsColors.value.nomadOrder
+            };"></span>
+          </p>`
+              : ''
+          }
         </dl>
       `;
     },

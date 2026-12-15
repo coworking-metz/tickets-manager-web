@@ -95,6 +95,7 @@
       "label": "At a glance"
     }
   },
+  "nomads": "No nomad day | {count} nomad day | {count} nomad days",
   "period": {
     "label": "Period",
     "placeholder": "Choose a period",

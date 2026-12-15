@@ -34,6 +34,11 @@ const props = defineProps({
     type: Array as PropType<ActivityPeriod<'year' | 'month' | 'week' | 'day'>[]>,
     default: () => [],
   },
+  /** Nomad days of each activity period, same order as `activities` */
+  nomadDays: {
+    type: Array as PropType<number[]>,
+    default: () => [],
+  },
   options: {
     type: Object as PropType<ComposeOption<GridComponentOption | TooltipComponentOption>>,
     default: null,
@@ -100,6 +105,19 @@ const options = computed<
       emphasis: {
         focus: 'series',
       },
+      triggerLineEvent: true,
+    },
+    {
+      silent: props.disabled,
+      name: 'nomads',
+      data: props.nomadDays.map((value) => ({
+        value,
+        itemStyle: {
+          color: statsColors.value.nomadOrder,
+        },
+      })),
+      type: 'bar',
+      stack: 'nomads',
       triggerLineEvent: true,
     },
     {
