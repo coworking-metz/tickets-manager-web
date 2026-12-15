@@ -89,6 +89,37 @@
         </AppSearchField>
       </header>
 
+      <section v-if="nomads.length" class="mt-4 mb-6">
+        <h2 class="mb-2 px-3 text-sm font-semibold text-gray-900 sm:px-0 dark:text-gray-100">
+          {{ $t('attendance.detail.nomads.title') }}
+        </h2>
+        <ol
+          class="divide-y divide-gray-200 bg-white text-sm ring-1 ring-black/5 dark:divide-neutral-700 dark:bg-neutral-800"
+          role="list">
+          <li v-for="nomad in nomads" :key="`${nomad.member._id}-${nomad.day.orderReference}`">
+            <RouterLink
+              class="flex w-full transition-colors hover:bg-gray-50 active:bg-gray-100 dark:hover:bg-neutral-900/50 dark:active:bg-neutral-900"
+              :to="{
+                name: ROUTE_NAMES.MEMBERS.DETAIL.INDEX,
+                params: { memberId: nomad.member._id },
+              }">
+              <MemberCard class="w-full" :member="nomad.member">
+                <p
+                  v-if="nomad.day.beneficiary"
+                  class="mt-3 text-sm text-gray-700 dark:text-gray-300">
+                  {{ $t('attendance.detail.nomads.beneficiary', { name: nomad.day.beneficiary }) }}
+                </p>
+                <template #append>
+                  <AppIcon
+                    class="mr-1.5 ml-auto size-6 shrink-0 text-gray-400 dark:text-gray-500"
+                    :icon="mdiChevronRight" />
+                </template>
+              </MemberCard>
+            </RouterLink>
+          </li>
+        </ol>
+      </section>
+
       <section v-if="onboardings.length" class="mt-4 mb-6">
         <h2 class="mb-2 px-3 text-sm font-semibold text-gray-900 sm:px-0 dark:text-gray-100">
           {{ $t('attendance.detail.onboardings.title') }}
@@ -190,6 +221,7 @@ import dayjs from 'dayjs';
 import { capitalize } from 'lodash';
 import { PropType, computed } from 'vue';
 import { parseAsString, useQueryStates } from 'vue-qs';
+import type { NomadAttendee } from './nomadAttendee';
 
 interface ListSorter {
   key: string;
@@ -228,6 +260,10 @@ const props = defineProps({
   },
   onboardings: {
     type: Array as PropType<MemberListItem[]>,
+    default: () => [],
+  },
+  nomads: {
+    type: Array as PropType<NomadAttendee[]>,
     default: () => [],
   },
 });

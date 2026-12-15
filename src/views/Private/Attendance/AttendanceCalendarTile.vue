@@ -38,6 +38,20 @@
         {{ $t('attendance.calendar.tile.onboardings', { count: onboardingsCount }) }}
       </span>
     </span>
+    <span
+      v-if="nomadsCount"
+      :class="[
+        'absolute right-1 bottom-1 inline-flex size-4 items-center justify-center rounded-full text-[0.625rem] leading-none font-bold lg:right-1.5 lg:bottom-1.5 lg:size-5 lg:text-xs',
+        selected
+          ? 'bg-white text-amber-700 dark:bg-neutral-900 dark:text-amber-400'
+          : 'bg-violet-500 text-white dark:bg-violet-600',
+      ]"
+      :title="$t('attendance.calendar.tile.nomads', { count: nomadsCount })">
+      <span aria-hidden="true">{{ nomadsCount }}</span>
+      <span class="sr-only">
+        {{ $t('attendance.calendar.tile.nomads', { count: nomadsCount }) }}
+      </span>
+    </span>
   </div>
 </template>
 
@@ -70,6 +84,10 @@ const props = defineProps({
     default: null,
   },
   onboardingsCount: {
+    type: Number,
+    default: 0,
+  },
+  nomadsCount: {
     type: Number,
     default: 0,
   },

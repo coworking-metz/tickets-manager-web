@@ -3,6 +3,7 @@
     "tile": {
       "attending": "No one | {count} attendee | {count} attendees",
       "debt": "No debt | {count} indebted | {count} indebted",
+      "nomads": "No nomad day | {count} nomad day | {count} nomad days",
       "onboardings": "No visit | {count} visit | {count} visits"
     }
   },
@@ -19,6 +20,10 @@
     "empty": {
       "description": "Apparently, no one showed up on this day.",
       "title": "No one"
+    },
+    "nomads": {
+      "beneficiary": "For: {name}",
+      "title": "Nomad days"
     },
     "onboardings": {
       "title": "Visits"

@@ -121,6 +121,7 @@
                     state.selectedMonth && dayjs(day.date).isSame(state.selectedMonth, 'month'),
                   )
                 "
+                :nomads-count="day.nomads.length"
                 :onboardings-count="day.onboardings.length"
                 :selected="day.isSelected" />
             </RouterLink>
@@ -134,6 +135,7 @@
         :attendance="state.selectedAttendance"
         :date="date"
         :loading="isFetchingAttendance"
+        :nomads="nomadsByDate.get(date) ?? []"
         :onboardings="onboardingsByDate.get(date) ?? []" />
     </aside>
   </article>
@@ -158,6 +160,7 @@ import dayjs from 'dayjs';
 import { capitalize } from 'lodash';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useRoute } from 'vue-router';
+import type { NomadAttendee } from './nomadAttendee';
 
 const props = defineProps({
   month: {
@@ -235,6 +238,17 @@ const onboardingsByDate = computed(() => {
   return onboardings;
 });
 
+// Nomad days booked for each date, whoever the buyer is (a mixed profile keeps its nomad days too)
+const nomadsByDate = computed(() => {
+  const nomads = new Map<string, NomadAttendee[]>();
+  (members.value ?? []).forEach((member) => {
+    (member.nomadDays ?? []).forEach((day) => {
+      nomads.set(day.date, [...(nomads.get(day.date) ?? []), { member, day }]);
+    });
+  });
+  return nomads;
+});
+
 const calendar = computed(() => {
   return Array.from({
     length: dayjs(calendarPeriod.value?.end).diff(calendarPeriod.value?.start, 'days') + 1,
@@ -247,6 +261,7 @@ const calendar = computed(() => {
       isSelected: date === props.date,
       attendance: attendanceForThisDate,
       onboardings: onboardingsByDate.value.get(date) ?? [],
+      nomads: nomadsByDate.value.get(date) ?? [],
     };
   });
 });

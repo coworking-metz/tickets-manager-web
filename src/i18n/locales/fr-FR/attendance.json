@@ -3,6 +3,7 @@
     "tile": {
       "attending": "Personne | {count} présent | {count} présents",
       "debt": "Aucune dette | {count} redevable | {count} redevables",
+      "nomads": "Aucune journée nomade | {count} journée nomade | {count} journées nomade",
       "onboardings": "Aucune visite | {count} visite | {count} visites"
     }
   },
@@ -19,6 +20,10 @@
     "empty": {
       "description": "Apparemment, personne ne s'est présenté ce jour-ci.",
       "title": "Personne"
+    },
+    "nomads": {
+      "beneficiary": "Pour : {name}",
+      "title": "Journées nomade"
     },
     "onboardings": {
       "title": "Visites"
