@@ -315,6 +315,7 @@
       }
     },
     "tabs": {
+      "nomad": "Nomad",
       "orders": "Orders",
       "profile": "Profile",
       "timeline": "Timeline"

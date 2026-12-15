@@ -251,6 +251,18 @@ const tabs = computed(() => [
     },
     active: doesRouteBelongsTo(route, ROUTE_NAMES.MEMBERS.DETAIL.ORDERS),
   },
+  // Nomads see their days in the profile; someone who is not (or no longer) nomad gets a tab of their own
+  ...(member.value?.nomadDays?.length && !member.value.isNomad
+    ? [
+        {
+          label: i18n.t('members.detail.tabs.nomad'),
+          to: {
+            name: ROUTE_NAMES.MEMBERS.DETAIL.NOMAD.INDEX,
+          },
+          active: doesRouteBelongsTo(route, ROUTE_NAMES.MEMBERS.DETAIL.NOMAD),
+        },
+      ]
+    : []),
 ]);
 
 watch(

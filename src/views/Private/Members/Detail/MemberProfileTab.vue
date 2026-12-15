@@ -5,7 +5,7 @@
     :title="$t('members.detail.profile.title')">
     <MemberOnboardingPanel v-if="isOnboardingEditable" class="mb-3" :member-id="memberId" />
     <MemberNomadPanel
-      v-if="member?.nomadDays?.length"
+      v-if="member?.isNomad && member?.nomadDays?.length"
       class="mb-3"
       :days="member.nomadDays"
       :is-nomad="Boolean(member.isNomad)" />
