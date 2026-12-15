@@ -145,10 +145,10 @@ const options = computed<
         const { date, beneficiaries } = visibleNomadDays.value[dataIndex];
         return `
         <div class="flex flex-col px-4 py-3 whitespace-pre-line">${i18n.t(
-          beneficiary
+          beneficiaries.length
             ? 'members.detail.attendance.graph.nomadFor'
             : 'members.detail.attendance.graph.nomad',
-          { date: dayjs(date).format('ll'), name: beneficiary },
+          { date: dayjs(date).format('ll'), name: beneficiaries.join(', ') },
         )}</div>
       `;
       }
