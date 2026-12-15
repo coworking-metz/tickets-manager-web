@@ -64,6 +64,11 @@ export const useStatsColors = () => {
         ? '#3b82f6' // sky-500
         : '#93c5fd', // sky-300
     membershipOrder: '#14b8a6', // teal-500
+    // "Journées nomade", sold as tickets but drawn apart from them
+    nomadOrder:
+      currentTheme.value === 'dark'
+        ? '#c084fc' // purple-400
+        : '#9333ea', // purple-600
 
     member:
       currentTheme.value === 'dark'

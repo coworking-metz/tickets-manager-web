@@ -10,7 +10,7 @@
 <script lang="ts" setup>
 import { fractionAmount } from '@/helpers/currency';
 import { IncomePeriod } from '@/services/api/stats/income';
-import { buildPriceSeries } from '@/views/Private/Stats/priceBreakdown';
+import { buildPriceSeries, splitNomadTickets } from '@/views/Private/Stats/priceBreakdown';
 import { useStatsColors } from '@/views/Private/Stats/statsColors';
 import { useWindowSize } from '@vueuse/core';
 import { BarChart, LineChart } from 'echarts/charts.js';
@@ -140,10 +140,23 @@ const options = computed<
             color: statsColors.value.ticketOrder,
             ramp: statsColors.value.ticketPrices,
             periods: props.incomes,
-            getTotal: ({ data }) => data.tickets.amount,
-            getByPrice: ({ data }) => data.tickets.byPrice,
+            getTotal: ({ data }) => splitNomadTickets(data.tickets).tickets.amount,
+            getByPrice: ({ data }) => splitNomadTickets(data.tickets).tickets.byPrice,
             disabled: props.disabled,
           }),
+          {
+            silent: props.disabled,
+            name: 'nomads',
+            data: props.incomes.map(({ data }) => ({
+              value: splitNomadTickets(data.tickets).nomad.amount,
+              itemStyle: {
+                color: statsColors.value.nomadOrder,
+              },
+            })),
+            type: 'bar',
+            stack: 'incomes',
+            triggerLineEvent: true,
+          },
           {
             silent: props.disabled,
             name: 'memberships',

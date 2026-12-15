@@ -177,7 +177,7 @@ import {
 } from '@/services/api/stats/income';
 import { statsQueryKeys, useAppQuery } from '@/services/query';
 import StatsPeriodSummary from '@/views/Private/Stats/StatsPeriodSummary.vue';
-import { getDistinctPrices } from '@/views/Private/Stats/priceBreakdown';
+import { getDistinctPrices, splitNomadTickets } from '@/views/Private/Stats/priceBreakdown';
 import { useStatsColors } from '@/views/Private/Stats/statsColors';
 import { buildPriceRows } from '@/views/Private/Stats/statsTooltip';
 import { Head } from '@unhead/vue/components';
@@ -287,7 +287,9 @@ const getTooltipTitle = (date: string) => {
 const renderComponent = useComponentRenderer();
 // Same prices as the bar chart series, so each price gets the same shade in the tooltip
 const ticketsPrices = computed(() =>
-  getDistinctPrices((incomes.value ?? []).map(({ data }) => data.tickets.byPrice)),
+  getDistinctPrices(
+    (incomes.value ?? []).map(({ data }) => splitNomadTickets(data.tickets).tickets.byPrice),
+  ),
 );
 const subscriptionsPrices = computed(() =>
   getDistinctPrices((incomes.value ?? []).map(({ data }) => data.subscriptions.byPrice)),
@@ -299,9 +301,11 @@ const options = computed<ComposeOption<GridComponentOption | TooltipComponentOpt
       'p-0! border-0! rounded-xl! overflow-hidden! text-gray-700! dark:text-gray-300! bg-white! dark:bg-neutral-800!',
     formatter: (params) => {
       const {
-        data: { income, tickets, subscriptions, memberships, charges },
+        data: { income, tickets: allTickets, subscriptions, memberships, charges },
         date, // @ts-ignore
       } = (incomes.value ?? [])[params[0].dataIndex];
+      // Nomad days have their own row: the tickets row only holds the other tickets
+      const { tickets, nomad } = splitNomadTickets(allTickets);
       return renderComponent(StatsPeriodSummary, {
         class: 'p-4',
         title: getTooltipTitle(date),
@@ -337,6 +341,19 @@ const options = computed<ComposeOption<GridComponentOption | TooltipComponentOpt
               formatAmount,
             }),
           },
+          ...(nomad.count
+            ? [
+                {
+                  color: statsColors.value.nomadOrder,
+                  label: i18n.t(
+                    'stats.incomes.tickets.nomadLabel',
+                    { count: nomad.count },
+                    nomad.count,
+                  ),
+                  amount: formatAmount(nomad.amount),
+                },
+              ]
+            : []),
           {
             color: statsColors.value.subscriptionOrder,
             label: i18n.t(

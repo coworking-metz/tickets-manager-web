@@ -1,4 +1,4 @@
-import { PriceBreakdown } from '@/services/api/stats/income';
+import { IncomePeriod, PriceBreakdown } from '@/services/api/stats/income';
 
 const toPriceKey = (price: number) => price.toFixed(2);
 
@@ -99,4 +99,37 @@ export const buildPriceSeries = <T>({
         ]
       : []),
   ];
+};
+
+type PeriodTickets = IncomePeriod<'day'>['data']['tickets'];
+
+/**
+ * Tickets of a period without the "journées nomade" (counted in the totals and in the breakdown
+ * by price, at the price of a nomad day), so that they can be drawn as a category of their own.
+ */
+export const splitNomadTickets = (tickets: PeriodTickets) => {
+  const nomad = tickets.nomad;
+  if (!nomad?.count) {
+    return { tickets, nomad: { count: 0, amount: 0 } };
+  }
+  const nomadPriceKey = toPriceKey(nomad.amount / nomad.count);
+  return {
+    nomad,
+    tickets: {
+      ...tickets,
+      count: Math.max(0, tickets.count - nomad.count),
+      amount: Math.max(0, tickets.amount - nomad.amount),
+      byPrice: tickets.byPrice
+        .map((slice) =>
+          toPriceKey(slice.price) === nomadPriceKey
+            ? {
+                ...slice,
+                count: Math.max(0, slice.count - nomad.count),
+                amount: Math.max(0, slice.amount - nomad.amount),
+              }
+            : slice,
+        )
+        .filter(({ amount }) => amount > 0.005),
+    },
+  };
 };
