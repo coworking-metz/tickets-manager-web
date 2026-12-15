@@ -46,7 +46,7 @@
                 }}
               </span>
               <span
-                v-if="isMembershipNonCompliant(member)"
+                v-if="isMembershipNonCompliant(member) && !member.isNomad"
                 class="shrink basis-0 rounded-full bg-neutral-500/10 px-2 py-0.5 text-center text-xs leading-6 whitespace-nowrap text-neutral-500 ring-1 ring-neutral-500/20 ring-inset">
                 {{
                   member.lastMembership

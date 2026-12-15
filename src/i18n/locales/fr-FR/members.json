@@ -302,6 +302,9 @@
       "title": "Profil"
     },
     "status": {
+      "nomad": {
+        "label": "Nomade"
+      },
       "trusted": {
         "description": "A acquis au moins 10 jours de présence.\nEst capable d'accéder au lieu en toute autonomie,\nsoit en ouvrant la porte de la terrasse soit en ouvrant la boîte à clés.",
         "label": "Habitué⸱e"
@@ -446,8 +449,7 @@
     "beneficiary": "pour {name}",
     "description": "Les journées nomade achetées par cette personne, avec la date prévue et, quand ce n'est pas elle qui vient, le nom de la personne invitée. Un ticket nomade est consommé le jour prévu.",
     "status": {
-      "mixed": "A aussi acheté autre chose que des journées nomade : coworker·euse régulier·ère.",
-      "nomad": "A acheté uniquement des journées nomade : ce n'est pas un·e coworker·euse régulier·ère."
+      "mixed": "A aussi acheté autre chose que des journées nomade : coworker·euse régulier·ère."
     },
     "title": "Journées nomade"
   },

@@ -302,6 +302,9 @@
       "title": "Profile"
     },
     "status": {
+      "nomad": {
+        "label": "Nomad"
+      },
       "trusted": {
         "description": "Has acquired at least 10 days of presence.\nCan access the place autonomously,\neither by opening the deck door or by opening the key box.",
         "label": "Trusted"
@@ -446,8 +449,7 @@
     "beneficiary": "for {name}",
     "description": "The nomad days bought by this person, with the planned date and, when somebody else comes, the name of the guest. A nomad ticket is used on its planned day.",
     "status": {
-      "mixed": "Also bought something else than nomad days: regular coworker.",
-      "nomad": "Bought nomad days only: not a regular coworker."
+      "mixed": "Also bought something else than nomad days: regular coworker."
     },
     "title": "Nomad days"
   },

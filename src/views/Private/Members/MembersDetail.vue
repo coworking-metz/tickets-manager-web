@@ -87,12 +87,17 @@
                   }}
                 </span>
                 <span
+                  v-if="member.isNomad"
+                  class="shrink basis-0 rounded-full bg-purple-500/10 px-2 py-0.5 text-center text-xs leading-6 whitespace-nowrap text-purple-600 ring-1 ring-purple-500/20 ring-inset dark:text-purple-400">
+                  {{ $t('members.detail.status.nomad.label') }}
+                </span>
+                <span
                   v-if="member.membershipOk"
                   class="shrink basis-0 rounded-full bg-indigo-500/10 px-2 py-0.5 text-center text-xs leading-6 whitespace-nowrap text-indigo-400 ring-1 ring-indigo-500/20 ring-inset">
                   {{ $t('members.detail.membership.current', { year: member.lastMembership }) }}
                 </span>
                 <span
-                  v-else
+                  v-else-if="!member.isNomad"
                   class="shrink basis-0 rounded-full bg-neutral-500/10 px-2 py-0.5 text-center text-xs leading-6 whitespace-nowrap text-neutral-500 ring-1 ring-neutral-500/20 ring-inset">
                   {{
                     member.lastMembership

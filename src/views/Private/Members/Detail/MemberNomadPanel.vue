@@ -6,8 +6,8 @@
     <p class="mt-2 max-w-xl text-sm text-gray-500 dark:text-gray-400">
       {{ $t('members.nomad.description') }}
     </p>
-    <p class="mt-2 max-w-xl text-sm font-medium text-gray-700 dark:text-gray-300">
-      {{ $t(isNomad ? 'members.nomad.status.nomad' : 'members.nomad.status.mixed') }}
+    <p v-if="!isNomad" class="mt-2 max-w-xl text-sm font-medium text-gray-700 dark:text-gray-300">
+      {{ $t('members.nomad.status.mixed') }}
     </p>
     <NomadDays class="mt-4" :days="days" />
   </AppPanel>
