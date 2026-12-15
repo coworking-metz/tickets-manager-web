@@ -1,21 +1,13 @@
 <template>
   <AppPanel body-class="!pb-1" tag="form" @submit.prevent="onSubmit">
-    <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-gray-100">
-      {{ $t('members.detail.onboarding.title') }}
-    </h3>
-    <p class="mt-2 max-w-xl text-sm whitespace-pre-line text-gray-500 dark:text-gray-400">
-      {{ $t('members.detail.onboarding.description') }}
-    </p>
-    <p
-      v-if="statusLabel"
-      class="mt-2 max-w-xl text-sm font-medium text-gray-700 dark:text-gray-300">
+    <p v-if="statusLabel" class="max-w-xl text-sm font-medium text-gray-700 dark:text-gray-300">
       {{ statusLabel }}
     </p>
 
     <AppTextField
       id="onboarding-at"
       v-model="state.onboardingAt"
-      class="mt-5 max-w-xs"
+      :class="[statusLabel && 'mt-3', 'max-w-xs']"
       :errors="vuelidate.onboardingAt.$errors.map(({ $message }) => $message as string)"
       :label="$t('members.detail.onboarding.label')"
       :loading="isFetchingMember"

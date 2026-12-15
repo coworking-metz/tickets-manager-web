@@ -3,7 +3,6 @@
     class="max-sm:px-3"
     :description="$t('members.detail.profile.description')"
     :title="$t('members.detail.profile.title')">
-    <MemberOnboardingPanel v-if="isOnboardingEditable" class="mb-3" :member-id="memberId" />
     <MemberNomadPanel
       v-if="member?.isNomad && member?.nomadDays?.length"
       class="mb-3"
@@ -159,7 +158,6 @@ import MemberCapabilitesPanel from './MemberCapabilitesPanel.vue';
 import MemberDevicesPanel from './MemberDevicesPanel.vue';
 import MemberImpersonationPanel from './MemberImpersonationPanel.vue';
 import MemberNomadPanel from './MemberNomadPanel.vue';
-import MemberOnboardingPanel from './MemberOnboardingPanel.vue';
 import MemberProfilePanel from './MemberProfilePanel.vue';
 import MemberWordpressPanel from './MemberWordpressPanel.vue';
 import SectionRow from './SectionRow.vue';
@@ -232,14 +230,6 @@ const hasOrderedSinceOnboarding = computed<boolean>(() => {
   ];
   return orders.some(({ purchased }) => dayjs(purchased).format(DATE_FORMAT) >= onboardingDay);
 });
-
-// Wait for every order list before deciding, to avoid showing the block for a moment.
-const isOnboardingEditable = computed<boolean>(
-  () =>
-    Boolean(member.value?.onboardingAt) &&
-    Boolean(tickets.value && subscriptions.value && memberships.value) &&
-    !hasOrderedSinceOnboarding.value,
-);
 
 const totalTicketsCount = computed<number>(() => {
   return tickets.value?.reduce((total, ticketsOrder) => total + ticketsOrder.count, 0) || 0;

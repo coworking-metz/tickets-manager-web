@@ -251,6 +251,18 @@ const tabs = computed(() => [
     },
     active: doesRouteBelongsTo(route, ROUTE_NAMES.MEMBERS.DETAIL.ORDERS),
   },
+  // Anyone with a visit date (nomad or not, ordered since or not) can edit it in a tab of its own
+  ...(member.value?.onboardingAt
+    ? [
+        {
+          label: i18n.t('members.detail.tabs.visit'),
+          to: {
+            name: ROUTE_NAMES.MEMBERS.DETAIL.VISIT.INDEX,
+          },
+          active: doesRouteBelongsTo(route, ROUTE_NAMES.MEMBERS.DETAIL.VISIT),
+        },
+      ]
+    : []),
   // Nomads see their days in the profile; someone who is not (or no longer) nomad gets a tab of their own
   ...(member.value?.nomadDays?.length && !member.value.isNomad
     ? [

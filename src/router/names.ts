@@ -29,6 +29,9 @@ const RAW_ROUTE_NAMES = {
       NOMAD: {
         INDEX: 'MEMBERS.DETAIL.NOMAD.INDEX',
       },
+      VISIT: {
+        INDEX: 'MEMBERS.DETAIL.VISIT.INDEX',
+      },
       ORDERS: {
         INDEX: 'MEMBERS.DETAIL.ORDERS.INDEX',
         TICKETS: {

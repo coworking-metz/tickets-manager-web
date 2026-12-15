@@ -86,6 +86,14 @@ export const routes: RouteRecordRaw[] = [
                 }),
               },
               {
+                path: 'visit',
+                name: ROUTE_NAMES.MEMBERS.DETAIL.VISIT.INDEX,
+                component: () => import('@/views/Private/Members/Detail/MemberVisitTab.vue'),
+                props: (route) => ({
+                  memberId: route.params.memberId,
+                }),
+              },
+              {
                 path: 'nomad',
                 name: ROUTE_NAMES.MEMBERS.DETAIL.NOMAD.INDEX,
                 component: () => import('@/views/Private/Members/Detail/MemberNomadTab.vue'),
