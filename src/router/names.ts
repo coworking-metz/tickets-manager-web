@@ -16,21 +16,15 @@ const RAW_ROUTE_NAMES = {
     LIST: 'MEMBERS.LIST',
     DETAIL: {
       INDEX: 'MEMBERS.DETAIL.INDEX',
+      PROFILE: {
+        INDEX: 'MEMBERS.DETAIL.PROFILE.INDEX',
+      },
       TIMELINE: {
         INDEX: 'MEMBERS.DETAIL.TIMELINE.INDEX',
         ACTIVITY: {
           NEW: 'MEMBERS.DETAIL.TIMELINE.ACTIVITY.NEW',
           DETAIL: 'MEMBERS.DETAIL.TIMELINE.ACTIVITY.DETAIL',
         },
-      },
-      PROFILE: {
-        INDEX: 'MEMBERS.DETAIL.PROFILE.INDEX',
-      },
-      NOMAD: {
-        INDEX: 'MEMBERS.DETAIL.NOMAD.INDEX',
-      },
-      VISIT: {
-        INDEX: 'MEMBERS.DETAIL.VISIT.INDEX',
       },
       ORDERS: {
         INDEX: 'MEMBERS.DETAIL.ORDERS.INDEX',
@@ -46,6 +40,12 @@ const RAW_ROUTE_NAMES = {
           NEW: 'MEMBERS.DETAIL.ORDERS.MEMBERSHIPS.NEW',
           DETAIL: 'MEMBERS.DETAIL.ORDERS.MEMBERSHIPS.DETAIL',
         },
+      },
+      VISIT: {
+        INDEX: 'MEMBERS.DETAIL.VISIT.INDEX',
+      },
+      NOMAD: {
+        INDEX: 'MEMBERS.DETAIL.NOMAD.INDEX',
       },
     },
   },

@@ -52,6 +52,14 @@ export const routes: RouteRecordRaw[] = [
                 redirect: { name: ROUTE_NAMES.MEMBERS.DETAIL.PROFILE.INDEX },
               },
               {
+                path: 'profile',
+                name: ROUTE_NAMES.MEMBERS.DETAIL.PROFILE.INDEX,
+                component: () => import('@/views/Private/Members/Detail/MemberProfileTab.vue'),
+                props: (route) => ({
+                  memberId: route.params.memberId,
+                }),
+              },
+              {
                 path: 'timeline',
                 name: ROUTE_NAMES.MEMBERS.DETAIL.TIMELINE.INDEX,
                 component: () => import('@/views/Private/Members/Detail/MemberTimelineTab.vue'),
@@ -76,30 +84,6 @@ export const routes: RouteRecordRaw[] = [
                     }),
                   },
                 ],
-              },
-              {
-                path: 'profile',
-                name: ROUTE_NAMES.MEMBERS.DETAIL.PROFILE.INDEX,
-                component: () => import('@/views/Private/Members/Detail/MemberProfileTab.vue'),
-                props: (route) => ({
-                  memberId: route.params.memberId,
-                }),
-              },
-              {
-                path: 'visit',
-                name: ROUTE_NAMES.MEMBERS.DETAIL.VISIT.INDEX,
-                component: () => import('@/views/Private/Members/Detail/MemberVisitTab.vue'),
-                props: (route) => ({
-                  memberId: route.params.memberId,
-                }),
-              },
-              {
-                path: 'nomad',
-                name: ROUTE_NAMES.MEMBERS.DETAIL.NOMAD.INDEX,
-                component: () => import('@/views/Private/Members/Detail/MemberNomadTab.vue'),
-                props: (route) => ({
-                  memberId: route.params.memberId,
-                }),
               },
               {
                 path: 'orders',
@@ -155,6 +139,22 @@ export const routes: RouteRecordRaw[] = [
                     }),
                   },
                 ],
+              },
+              {
+                path: 'visit',
+                name: ROUTE_NAMES.MEMBERS.DETAIL.VISIT.INDEX,
+                component: () => import('@/views/Private/Members/Detail/MemberVisitTab.vue'),
+                props: (route) => ({
+                  memberId: route.params.memberId,
+                }),
+              },
+              {
+                path: 'nomad',
+                name: ROUTE_NAMES.MEMBERS.DETAIL.NOMAD.INDEX,
+                component: () => import('@/views/Private/Members/Detail/MemberNomadTab.vue'),
+                props: (route) => ({
+                  memberId: route.params.memberId,
+                }),
               },
               {
                 path: ':catchAll(.*)',

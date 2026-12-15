@@ -423,13 +423,13 @@ const addAdditionalDataToUsage = (usage: StatsUsage, additionalData: StatsUsage)
         usage.subscriptions.byPrice,
         additionalData.subscriptions.byPrice,
       ),
-      attending: {
+      attendance: {
         count:
-          (usage.subscriptions.attending?.count ?? 0) +
-          (additionalData.subscriptions.attending?.count ?? 0),
+          (usage.subscriptions.attendance?.count ?? 0) +
+          (additionalData.subscriptions.attendance?.count ?? 0),
         amount:
-          (usage.subscriptions.attending?.amount ?? 0) +
-          (additionalData.subscriptions.attending?.amount ?? 0),
+          (usage.subscriptions.attendance?.amount ?? 0) +
+          (additionalData.subscriptions.attendance?.amount ?? 0),
       },
     },
   };
@@ -452,7 +452,7 @@ const selectedUsage = computed(() => {
       subscriptions: {
         count: 0,
         amount: 0,
-        attending: {
+        attendance: {
           count: 0,
           amount: 0,
         },
@@ -541,7 +541,7 @@ const summary = computed(() => {
   if (!selectedUsage.value) return null;
   const { tickets, subscriptions, amount, charges } = selectedUsage.value.data;
   const debtCount = tickets.debt?.count ?? 0;
-  const attendingCount = subscriptions.attending?.count ?? 0;
+  const attendanceCount = subscriptions.attendance?.count ?? 0;
 
   return {
     rows: [
@@ -595,11 +595,11 @@ const summary = computed(() => {
             { count: fractionNumber(subscriptions.count) },
             subscriptions.count,
           ),
-          ...(attendingCount && {
+          ...(attendanceCount && {
             sublabel: i18n.t(
               'stats.usage.subscriptions.attending',
-              { count: fractionNumber(attendingCount) },
-              attendingCount,
+              { count: fractionNumber(attendanceCount) },
+              attendanceCount,
             ),
           }),
           amount: formatAmount(subscriptions.amount),

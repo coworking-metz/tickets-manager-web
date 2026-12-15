@@ -17,8 +17,8 @@ export type StatsUsage = {
     count: number; // subscriptions count
     amount: number; // amount in euro
     byPrice?: PriceBreakdown[]; // subscribed days grouped by their subscription price
-    attending: {
-      count: number; // attending members count
+    attendance: {
+      count: number; // attendance (time on site, half day = 0.5) during subscriptions
       amount: number; // amount in euro
     };
   };
@@ -53,7 +53,7 @@ export const getUsagePerFrequency = (
 };
 
 export const computeActivityFromUsage = (usage: StatsUsage): number =>
-  usage.tickets.count + usage.tickets.debt.count + usage.subscriptions.attending.count;
+  usage.tickets.count + usage.tickets.debt.count + usage.subscriptions.attendance.count;
 
 export const WHOLE_PERIOD_SUMMARY_ROUTE_PARAM = 'all';
 
