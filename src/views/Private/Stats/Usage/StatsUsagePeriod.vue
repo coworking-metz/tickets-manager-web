@@ -18,6 +18,7 @@
         :title="$t('stats.usage.empty.title')" />
       <StatsUsagePeriodGraph
         v-else
+        :nomad-amounts="nomadAmounts"
         :options="options"
         :threshold-formatter="
           ({ value }) =>
@@ -197,14 +198,16 @@ import LoadingProgressBar from '@/components/LoadingProgressBar.vue';
 import LoadingSkeleton from '@/components/LoadingSkeleton.vue';
 import LoadingSpinner from '@/components/LoadingSpinner.vue';
 import { formatAmount, fractionAmount, fractionPercentage } from '@/helpers/currency';
-import { DATE_FORMAT } from '@/helpers/dates';
+import { DATE_FORMAT, getParisDay } from '@/helpers/dates';
 import { useComponentRenderer } from '@/helpers/render';
 import { useMobileWidth } from '@/helpers/screen';
 import { doesRouteBelongsTo } from '@/router/helpers';
 import { ROUTE_NAMES } from '@/router/names';
+import { getAllMembers } from '@/services/api/members';
 import { Frequency } from '@/services/api/stats/frequency';
+import { getIncomePerPeriod } from '@/services/api/stats/income';
 import { getUsagePerFrequency, WHOLE_PERIOD_SUMMARY_ROUTE_PARAM } from '@/services/api/stats/usage';
-import { statsQueryKeys, useAppQuery } from '@/services/query';
+import { membersQueryKeys, statsQueryKeys, useAppQuery } from '@/services/query';
 import StatsPeriodSummary from '@/views/Private/Stats/StatsPeriodSummary.vue';
 import { getDistinctPrices } from '@/views/Private/Stats/priceBreakdown';
 import { useStatsColors } from '@/views/Private/Stats/statsColors';
@@ -279,6 +282,56 @@ const {
   })),
 );
 
+// Nomads have no attendance record, so the usage of the API ignores them: their booked days
+// (already come or today) are added here. Same query as the members list, usually in cache.
+const { data: members } = useAppQuery(
+  computed(() => ({
+    queryKey: membersQueryKeys.all(),
+    queryFn: () => getAllMembers(),
+  })),
+);
+
+// The usage holds no price for nomad days: use their average price in the sales of the period
+// (same query as the incomes page, usually in cache).
+const { data: incomes } = useAppQuery(
+  computed(() => ({
+    queryKey: statsQueryKeys.incomeInPeriod(props.frequency, props.from, props.to),
+    queryFn: () => getIncomePerPeriod(props.frequency, props.from, props.to),
+  })),
+);
+
+const nomadUnitPrice = computed(() => {
+  const sold = (incomes.value ?? []).reduce(
+    (acc, { data }) => ({
+      count: acc.count + (data.tickets.nomad?.count ?? 0),
+      amount: acc.amount + (data.tickets.nomad?.amount ?? 0),
+    }),
+    { count: 0, amount: 0 },
+  );
+  return sold.count ? sold.amount / sold.count : 0;
+});
+
+// Nomad days of each period; when the buyer also attended that day, the attendance prevails.
+// Per-day attendance is only known for the daily frequency, other periods count every nomad day.
+const nomadDaysPerUsage = computed(() => {
+  const today = getParisDay();
+  const nomadDays = (members.value ?? []).flatMap(({ _id, nomadDays }) =>
+    (nomadDays ?? []).filter(({ date }) => date <= today).map(({ date }) => ({ _id, date })),
+  );
+  return (usages.value ?? []).map(({ date, type, data }) => {
+    const start = dayjs(date).startOf(type).format(DATE_FORMAT);
+    const end = dayjs(date).endOf(type).format(DATE_FORMAT);
+    const attendees = new Set(type === 'day' ? data.members.map(({ _id }) => _id) : []);
+    return nomadDays.filter(
+      (nomad) => nomad.date >= start && nomad.date <= end && !attendees.has(nomad._id),
+    ).length;
+  });
+});
+
+const nomadAmounts = computed(() =>
+  nomadDaysPerUsage.value.map((count) => count * nomadUnitPrice.value),
+);
+
 const totalAmount = computed(() =>
   (usages.value ?? []).reduce((acc, { data }) => acc + data.amount, 0),
 );
@@ -343,6 +396,8 @@ const options = computed<ComposeOption<GridComponentOption | TooltipComponentOpt
         data: { amount, tickets, subscriptions, charges },
         date, // @ts-ignore
       } = (usages.value ?? [])[params[0].dataIndex];
+      // @ts-ignore
+      const nomadCount = nomadDaysPerUsage.value[params[0].dataIndex] ?? 0;
       const totalTicketsCount = tickets.count + (tickets.debt?.count ?? 0);
       const totalTicketsAmount = tickets.amount + (tickets.debt?.amount ?? 0);
       return renderComponent(StatsPeriodSummary, {
@@ -371,6 +426,17 @@ const options = computed<ComposeOption<GridComponentOption | TooltipComponentOpt
               formatAmount,
             }),
           },
+          ...(nomadCount
+            ? [
+                {
+                  color: statsColors.value.nomadOrder,
+                  label: i18n.t('stats.usage.nomads', { count: nomadCount }, nomadCount),
+                  ...(nomadUnitPrice.value && {
+                    amount: formatAmount(nomadCount * nomadUnitPrice.value),
+                  }),
+                },
+              ]
+            : []),
           ...(tickets.debt.count
             ? [
                 {

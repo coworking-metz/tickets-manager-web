@@ -112,6 +112,7 @@
       }
     }
   },
+  "nomads": "No nomad day | {count} nomad day | {count} nomad days",
   "onFetch": {
     "fail": "Unable to fetch the consumption"
   },

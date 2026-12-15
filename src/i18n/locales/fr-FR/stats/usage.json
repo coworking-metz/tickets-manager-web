@@ -115,6 +115,7 @@
       }
     }
   },
+  "nomads": "Aucune journée nomade | {count} journée nomade | {count} journées nomade",
   "onFetch": {
     "fail": "Impossible de récupérer la consommation"
   },

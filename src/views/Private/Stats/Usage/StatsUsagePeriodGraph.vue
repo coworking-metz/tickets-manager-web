@@ -37,6 +37,11 @@ const props = defineProps({
     type: Array as PropType<PeriodUsage<'year' | 'month' | 'week' | 'day'>[]>,
     default: () => [],
   },
+  /** Value in euro of the nomad days of each period, same order as `usages` */
+  nomadAmounts: {
+    type: Array as PropType<number[]>,
+    default: () => [],
+  },
   /**
    * Whether to display the net income
    */
@@ -144,6 +149,19 @@ const options = computed<
             getByPrice: ({ data }) => data.tickets.byPrice,
             disabled: props.disabled,
           }),
+          {
+            silent: props.disabled,
+            name: 'nomads',
+            data: props.nomadAmounts.map((value) => ({
+              value,
+              itemStyle: {
+                color: statsColors.value.nomadOrder,
+              },
+            })),
+            type: 'bar',
+            stack: 'usage',
+            triggerLineEvent: true,
+          },
           {
             silent: props.disabled,
             name: 'debt',
