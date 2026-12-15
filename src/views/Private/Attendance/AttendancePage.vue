@@ -229,7 +229,7 @@ const { data: members } = useAppQuery(
 const onboardingsByDate = computed(() => {
   const onboardings = new Map<string, MemberListItem[]>();
   [...(members.value ?? [])]
-    .filter((member) => member.onboardingAt)
+    .filter((member) => member.onboardingAt && !member.isNomad)
     .sort(compareByOnboardingDate())
     .forEach((member) => {
       const date = getParisDay(member.onboardingAt);

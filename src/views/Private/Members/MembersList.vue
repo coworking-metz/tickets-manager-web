@@ -417,8 +417,10 @@ const searchedList = computed(() => {
 // Regular members only: people who never ordered would skew the counts and the totals
 const filteredList = computed(() => searchedList.value.filter(isRegularMember));
 
+// A nomad only belongs to the nomads tab, even if a visit was booked at some point
+const onboardingCandidates = computed(() => searchedList.value.filter(({ isNomad }) => !isNomad));
 const { onboardingTabs, selectedOnboardingTab, onboardingList, upcomingCount } =
-  useMemberOnboardingTabs(searchedList, toRef(queryState, 'onboarding'));
+  useMemberOnboardingTabs(onboardingCandidates, toRef(queryState, 'onboarding'));
 
 // Nomads are people too: the tab lists everyone who bought a nomad ticket, mixed profiles included
 const { nomadTabs, selectedNomadTab, nomadList, expectedCount } = useMemberNomadTabs(
